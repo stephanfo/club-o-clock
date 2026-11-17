@@ -486,3 +486,43 @@ fausse pas les statistiques, contrairement à ce qu'on pouvait craindre) ·
 [InvitationToken.php](https://github.com/stephanfo/club-o-clock/blob/main/app/Models/InvitationToken.php)
 (`Prunable`, modèle de purge repris pour les dossiers non validés) · entrée du 2026-09-03 sur les
 parents non-athlètes.
+
+---
+
+## 2026-09-14 — Athlètes extérieurs sur certaines séances
+
+> **Sort.** En attente : on doit savoir du coach **à quelle fréquence et sur combien de créneaux**
+> cela arrive. C'est cette réponse qui tranche, pas un arbitrage technique. Pas d'issue ni de code
+> avant.
+
+**Ce qu'on observe.** Des athlètes extérieurs au club (sans compte, sans accès à la plateforme)
+viennent sur certaines séances, et le coach voudrait les « ajouter ». Le besoin réel est de **les
+compter**, pas de les nommer : ils occupent des places dans la capacité.
+
+**Ce qu'on fait aujourd'hui.** Baisser à la main la capacité de la séance (20 → 17) : la liste
+d'attente réagit déjà correctement.
+
+**La piste.** Trois suites selon la réponse du coach :
+
+1. **Rare (2-3 fois par an)** → ne rien développer, le contournement suffit.
+2. **Fréquent** → compteur anonyme `external_participants_count` sur `sessions`, saisi depuis la
+   fiche séance et le formulaire (comme `external_staff_label`), traité comme un **delta de
+   capacité** : `Session::effectiveCapacity()` devient le point de vérité unique, et toutes les
+   comparaisons à `capacity` (`RegistrationService`, `isFull()`, le recalcul de
+   `session-show.blade.php`) basculent dessus. Baisser le compteur emprunte `onCapacityIncreased()`
+   (nom alors trompeur, à renommer). Restent ouverts : sur quels `kind`, et comptage à part dans
+   les statistiques de fréquentation. Le PRD gagnerait une sous-section §4.9 disant que l'exclusion
+   §3.2 tient toujours.
+3. **Besoin de savoir qui vient** → ce n'est plus ce cadrage, tout est à reprendre.
+
+**Écarté : des comptes fictifs « ext1, ext2… ».** L'idée reviendra. Coûts vérifiés dans le code :
+quota par `user_id` (`QuotaService::weeklyCount`) qui met `ext1` en `quota_exceeded` dès la 3ᵉ
+séance taguée de la semaine ; un compte ne vaut qu'une personne à la fois ; effectif et taux de
+remplissage faussés (`StatsService::activeAthletesQuery`) ; `deactivateAllAthletes()` les emporte à
+chaque bascule de saison ; sélecteurs pollués. Surtout, rien n'empêche de renommer `ext1` en un nom
+réel : on stockerait du nominatif sur un tiers sans base légale — le motif pour lequel le PRD §4.11.2
+a déjà écarté le compte fictif pour l'intervenant extérieur.
+
+**Les traces.** PRD §3.2 (invités et non-adhérents hors V1 : le compteur anonyme est la seule option
+qui ne rouvre pas ce périmètre), §4.11.2 · `Session`, `RegistrationService`, `QuotaService`,
+`StatsService`.

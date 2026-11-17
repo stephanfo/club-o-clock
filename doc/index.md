@@ -59,6 +59,10 @@ s'adresse à toi si tu vas héberger, exploiter et faire vivre l'application pou
 - **[Poste de développement en conteneurs](DOCKER_LOCAL.md)** — faire tourner l'application, la
   porte de qualité et les tests navigateur sans installer PHP, MySQL ni les navigateurs sur sa
   machine. **Outil de poste uniquement** : la cible de déploiement reste le mutualisé sans Docker.
+- **[Pièges techniques](PIEGES_TECHNIQUES.md)** — ce qui a déjà coûté du temps : poste natif sans
+  `composer`, bases locales, harnais E2E, PHPUnit, Livewire, reprise des captures.
+- **[Thèmes de saison](THEMES_SAISON.md)** — habiller l'instance pour un événement (couleurs et
+  logo), sans code.
 - **[Politique de sécurité](../SECURITY.md)** — signaler une vulnérabilité.
 - **[Journal des versions](../CHANGELOG.md)** — ce qui change à chaque version.
 
