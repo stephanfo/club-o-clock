@@ -311,13 +311,6 @@ class DemoModeTest extends TestCase
         $this->get(route('login'))->assertSee('name="robots"', false);
     }
 
-    public function test_club_pages_are_not_marked_noindex(): void
-    {
-        config(['club.demo.enabled' => false]);
-
-        $this->get(route('login'))->assertDontSee('name="robots"', false);
-    }
-
     // --- Helper -------------------------------------------------------------
 
     public function test_enabled_reads_the_configuration(): void

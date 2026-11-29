@@ -125,6 +125,7 @@ Les variables décisives. Le `.env.example` documente les autres.
 | `MAIL_MAILER` + `NOTIF_EMAIL_DRIVER` | Les **deux** interrupteurs de l'email — cf. §3.1 |
 | `NOTIF_PUSH_DRIVER` + clés `VAPID_*` | Push web — cf. §3.3 |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Connexion Google — cf. §3.2 |
+| `CLUB_INDEXABLE` | `false` (défaut) : aucune page n'est indexée par les moteurs (`noindex` en balise et en en-tête `X-Robots-Tag`). `true` laisse Google référencer l'écran de connexion — rien d'autre n'est public. Laisser `public/robots.txt` **ouvert** : un `Disallow: /` empêcherait le moteur de lire ce `noindex`, et il garderait les adresses déjà connues |
 
 ### 3.1 Email (obligatoire en production)
 
@@ -747,15 +748,11 @@ commande refuserait de s'exécuter (garde-fou `DEMO_MODE`).
 php artisan demo:reset   # à la demande ; refuse si DEMO_MODE n'est pas actif
 ```
 
-**Deux réglages à faire à la main**, que l'application ne peut pas porter :
+**Deux points à vérifier à la main** sur le déploiement :
 
-1. **`public/robots.txt`** — sur mutualisé c'est un fichier statique, servi sans passer par PHP,
-   donc insensible au `.env`. Le remplacer par :
-   ```
-   User-agent: *
-   Disallow: /
-   ```
-   La balise `noindex` couvre déjà les pages HTML ; ceci ferme le reste.
+1. **`public/robots.txt`** — **le laisser ouvert**, comme livré. La démo est déjà fermée aux
+   moteurs par la balise et l'en-tête `noindex` (cf. `CLUB_INDEXABLE`, §3) ; un `Disallow: /`
+   empêcherait le moteur de les lire, et il garderait l'adresse dans son index, sans description.
 2. **Taille des téléversements** — les uploads d'une démo ouverte sont à la portée de n'importe
    qui. Sur un mutualisé le `php.ini` n'est pas éditable : la surcharge passe par un
    **`.user.ini`** déposé dans le répertoire racine du sous-domaine (celui qui contient

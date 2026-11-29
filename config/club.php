@@ -76,6 +76,20 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Indexation par les moteurs de recherche
+    |--------------------------------------------------------------------------
+    |
+    | Fermée par défaut : balise <meta name="robots"> et en-tête X-Robots-Tag
+    | `noindex, nofollow` sur tout ce que sert Laravel. À `true`, seule la page de
+    | connexion (et les mentions légales) devient trouvable — rien d'autre n'est
+    | public. Sans effet en mode démo, toujours fermé. Cf. App\Support\Indexing.
+    |
+    */
+
+    'indexable' => (bool) env('CLUB_INDEXABLE', false),
+
     'demo' => [
         'enabled' => (bool) env('DEMO_MODE', false),
     ],
