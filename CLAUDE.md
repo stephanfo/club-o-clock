@@ -9,6 +9,8 @@ Instructions pour Claude Code (ou tout autre assistant de code) sur ce dépôt.
 - **Installation & déploiement** : [doc/INSTALL.md](doc/INSTALL.md).
 - **Poste de développement en conteneurs** : [doc/DOCKER_LOCAL.md](doc/DOCKER_LOCAL.md) — comment lancer l'app, la porte de qualité et le harnais E2E sans installer PHP/MySQL/navigateurs, à partir des `Dockerfile` de [docker/](docker/).
 - **Contribution** : [CONTRIBUTING.md](CONTRIBUTING.md) — porte de qualité, conventions de commit, périmètre.
+- **Pièges techniques** : [doc/PIEGES_TECHNIQUES.md](doc/PIEGES_TECHNIQUES.md) — poste natif sans `composer`, bases locales, harnais E2E, PHPUnit, Livewire, PR empilées, reprise des captures. **À relire avant d'écrire un test ou d'enquêter.**
+- **Thèmes de saison** (Octobre rose, Noël…) : [doc/THEMES_SAISON.md](doc/THEMES_SAISON.md) — palettes, dessin des logos, essai local.
 
 ## État du projet
 
@@ -104,6 +106,11 @@ Le design system existe : tout écran doit lui être fidèle.
 - **Pas de stockage** de certificat médical (minimisation RGPD). Le numéro de téléphone n'existe que saisi par l'adhérent pour le trombinoscope (PRD §4.23) : aucun autre usage, aucun envoi.
 - **Pas de stockage** du numéro de licence fédérale (géré sur l'extranet fédéral externe).
 
+### Données
+
+- **La grille d'allures du coach reste privée au club** (dépôt public AGPL, décision du 04/10/2026) : ni seeds, ni tests, ni issues, ni doc ne reprennent ses % de zones, ses intitulés ou sa table niveaux × distances, même si son classeur traîne dans `tmp/`. Seeds = grille générique + modèle Riegel ; les tests inventent leurs valeurs.
+- **La base locale contient de vraies saisies** entre deux reseeds : supprimer une donnée temporaire **par son id**, jamais par libellé ou critère large, et prévenir avant tout reseed ou `migrate:fresh`.
+
 ### Vocabulaire
 
 - Le statut d'inscription est **`participating` | `waitlist` | `cancelled`**, uniforme sur les 3 `kind`. Ne pas réintroduire `confirmed` ni `declared_participation`.
@@ -127,3 +134,7 @@ Deux services tiers sont nommés dans le PRD comme **choix produit**, pas comme 
 - **Répondre en français.**
 - Avant tout livrable significatif, **cadrer les choix** plutôt que de supposer.
 - Toute proposition qui diverge du PRD doit être discutée explicitement avant écriture.
+- **Bug ou friction** : un défaut (le code ne fait pas ce que le design dit) → proposer une issue GitHub `bug` (`gh issue create`, en français), jamais de `doc/BUGS.md` ; une friction produit que le cadrage n'avait pas vue → proposer une entrée dans [doc/RETOURS_TERRAIN.md](doc/RETOURS_TERRAIN.md), sans rien y arbitrer. Cf. [CONTRIBUTING.md](CONTRIBUTING.md#signaler-un-bug).
+- **Issues traitées par lots** : regrouper les issues qui touchent les mêmes fichiers, **une PR par lot**, `Closes #N` de chaque issue **dans le corps de la PR**. Ne pas démarrer un lot sans confirmation ; le mainteneur relit et fusionne lui-même. Après fusion : `git checkout main && git pull && git fetch --prune`, vérifier l'état réel des issues (`gh issue view`) avant de les annoncer fermées, et supprimer la branche si ce n'est pas déjà fait.
+- **Deux lots qui migrent la même table ne se font jamais en parallèle** : les dumps de schéma par moteur divergeraient.
+- **Chantier « Rentrée 2027 »** (jalon GitHub) : ordre arrêté #73 → #70 → #75 → #74 (#75 dépend de #70) ; #71 à cadrer avant ; #76 migre `notification_outbox`. Ce qui est fusionné mais pas encore déployé se lit dans la section « Non publié » du [CHANGELOG](CHANGELOG.md), qui part toujours avec une PR, jamais seul.

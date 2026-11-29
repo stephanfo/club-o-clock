@@ -350,6 +350,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ### Corrigé
 
+- **Une instance n'est plus indexée par les moteurs de recherche.** Seule la démo l'était : la page
+  de connexion d'un club pouvait apparaître dans Google. Toutes les pages portent désormais
+  `noindex`, en balise et en en-tête `X-Robots-Tag` (qui couvre aussi l'agenda `.ics`). Un club qui
+  veut qu'on trouve sa page de connexion l'ouvre par `CLUB_INDEXABLE=true` ; la démo reste fermée.
+  Pour retirer plus vite une instance déjà indexée : demande de suppression dans Search Console,
+  `robots.txt` laissé ouvert pour que le moteur lise le `noindex`.
+
 - **Sur iPhone, la barre d'état se raccorde à nouveau à l'app.** Depuis iOS 26.1, un fondu clair
   recouvrait le haut de la PWA installée, heure en noir. La barre d'état prend la couleur de l'en-tête,
   écran de connexion compris, et Android comme la PWA de bureau suivent la même couleur. Sur iPad,

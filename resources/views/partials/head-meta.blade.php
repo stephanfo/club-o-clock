@@ -2,13 +2,11 @@
      (layout guest) n'exposait ni manifest ni icône → à l'« Ajouter à l'écran d'accueil » iOS, faute
      d'apple-touch-icon, capturait la page. Un seul point de vérité pour le head PWA. --}}
 <meta name="csrf-token" content="{{ csrf_token() }}">
-@if (App\Support\DemoMode::enabled())
-    {{-- Démo publique (OS7) : rien ne doit être indexé. Un `robots.txt` ne suffirait pas — sur
-         mutualisé c'est un fichier statique servi sans passer par Laravel, donc impossible à
-         conditionner au .env de l'instance. La balise, elle, suit le drapeau. Le déploiement de
-         démo remplace en plus son robots.txt (cf. INSTALL). --}}
+@unless (App\Support\Indexing::allowed())
+    {{-- Instance privée : rien à référencer (App\Support\Indexing). Doublé par l'en-tête
+         X-Robots-Tag (middleware NoIndex), qui couvre aussi ce qui n'est pas du HTML. --}}
     <meta name="robots" content="noindex, nofollow">
-@endif
+@endunless
 @if (config('club.vapid.public_key'))
     {{-- Clé publique VAPID exposée au front pour la souscription Web Push (J8.6). --}}
     <meta name="vapid-public-key" content="{{ config('club.vapid.public_key') }}">
