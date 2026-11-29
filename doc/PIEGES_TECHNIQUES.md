@@ -5,7 +5,7 @@ produit un test faux. **À relire avant d'écrire un test (PHPUnit ou E2E) ou d'
 entre le CLI et l'écran.** Vérifier qu'un nom cité existe encore avant de s'y fier.
 
 Complète [DOCKER_LOCAL.md](DOCKER_LOCAL.md) (poste en conteneurs) et le
-[README du harnais E2E](../tests/E2E/README.md).
+[README du harnais E2E](https://github.com/stephanfo/club-o-clock/blob/main/tests/E2E/README.md).
 
 ## Poste natif sans `composer` ni client MariaDB
 
