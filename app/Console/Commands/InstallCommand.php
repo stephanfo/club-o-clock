@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\User;
 use App\Notifications\Channels\PushChannel;
 use App\Support\Install\EnvFile;
+use App\Support\Install\PublicAssets;
 use App\Support\Install\ServerRequirements;
 use Illuminate\Console\Command;
 use Illuminate\Encryption\Encrypter;
@@ -376,23 +377,16 @@ class InstallCommand extends Command
 
     private function publishAssets(): bool
     {
-        $link = public_path('storage');
+        $assets = new PublicAssets;
 
-        // Lien RELATIF : les mutualisés refusent souvent de suivre un lien absolu (INSTALL §5.3).
-        if (! file_exists($link)) {
-            if (is_link($link)) {
-                @unlink($link);
-            }
-
-            if (! function_exists('symlink') || ! @symlink('../storage/app/public', $link)) {
-                $this->warn('Lien public/storage non créé : le logo du club ne s\'affichera pas. À taper depuis le dossier du site :');
-                $this->line('ln -s ../storage/app/public public/storage');
-            }
+        if (! $assets->linkStorage()) {
+            $this->warn('Lien public/storage non créé : le logo du club ne s\'affichera pas. À taper depuis le dossier du site :');
+            $this->line(PublicAssets::MANUAL_LINK);
         }
 
         // Déjà présent dans l'archive ; utile à qui installe depuis les sources.
         if (! is_dir(public_path('vendor/livewire'))) {
-            $this->callSilently('vendor:publish', ['--tag' => 'livewire:assets', '--force' => true]);
+            $assets->publishLivewire();
         }
 
         if (! is_file(public_path('build/manifest.json'))) {
