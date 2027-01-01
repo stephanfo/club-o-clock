@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [1.1.0] — 2027-01-01
+
 ### Ajouté
 
 - **Une invitation pour activer son compte.** À la création d'un adhérent, l'application lui envoie
@@ -666,5 +668,6 @@ sportif associatif, **déployée et éprouvée sur hébergement mutualisé**, av
 - Modèle **une instance par club** : pas de multi-tenant, chaque club est propriétaire de ses
   données.
 
-[Non publié]: https://github.com/stephanfo/club-o-clock/compare/v1.0.0...HEAD
+[Non publié]: https://github.com/stephanfo/club-o-clock/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/stephanfo/club-o-clock/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/stephanfo/club-o-clock/releases/tag/v1.0.0
