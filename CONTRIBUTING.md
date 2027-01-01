@@ -182,7 +182,8 @@ de vue de **celui qui met à jour son instance** :
 
 Pousser le tag suffit : `.github/workflows/release.yml` construit l'archive prête à déployer, l'installe
 sur une base vide de chaque moteur, puis l'attache à la release. Pour l'essayer en local :
-`./bin/construire-archive.sh essai HEAD`, puis `./bin/essayer-archive.sh`.
+`./bin/construire-archive.sh essai HEAD`, puis `./bin/essayer-archive.sh` (première installation) et
+`./bin/essayer-mise-a-jour.sh` (mise à jour, échec et retour en arrière). Chacun demande une base vide.
 
 Les versions sortent **quand un lot cohérent est prêt**, sans cadence annoncée : le projet est
 maintenu bénévolement par une seule personne, et un rythme promis puis non tenu vaut moins que pas

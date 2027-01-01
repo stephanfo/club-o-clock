@@ -4,7 +4,8 @@ name: Archive de release
 # l'attache à la GitHub Release du tag avec son empreinte SHA-256 (INSTALL §5).
 #
 # Trois temps : construire, INSTALLER l'archive sur une base vide de chaque moteur supporté, puis
-# seulement publier. Une archive qui ne s'installe pas n'atteint jamais la page des releases.
+# seulement publier. Une archive qui ne s'installe pas, ou depuis laquelle on ne sait pas mettre à jour,
+# n'atteint jamais la page des releases.
 #
 # Sur une PR qui touche à la fabrication ou à l'installation, et à la demande (workflow_dispatch),
 # tout est joué SAUF la publication : l'archive ne se découvre pas cassée le jour du tag.
@@ -20,7 +21,12 @@ on:
       - 'composer.lock'
       - 'package-lock.json'
       - 'app/Support/Install/**'
+      - 'app/Support/Backup/**'
+      - 'app/Support/Update/**'
       - 'app/Console/Commands/InstallCommand.php'
+      - 'app/Console/Commands/BackupCommand.php'
+      - 'app/Console/Commands/RestoreCommand.php'
+      - 'app/Console/Commands/UpdateCommand.php'
       - 'site/verifier-hebergement.php'
   workflow_dispatch:
 
@@ -118,6 +124,14 @@ jobs:
 
       - name: Installer comme un club
         run: ./bin/essayer-archive.sh "dist/club-o-clock-$VERSION.zip"
+
+      # Base distincte : chaque essai en exige une vide.
+      - name: Mettre à jour comme un club, échec et retour en arrière compris
+        env:
+          DB_DATABASE: cluboclock_essai_maj
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot -e "CREATE DATABASE $DB_DATABASE CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+          ./bin/essayer-mise-a-jour.sh "dist/club-o-clock-$VERSION.zip"
 
   publier:
     name: Publier dans la release
