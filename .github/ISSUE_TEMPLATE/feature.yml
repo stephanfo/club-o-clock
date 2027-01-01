@@ -10,7 +10,8 @@ body:
         Le périmètre du projet est cadré par le [PRD](../blob/main/doc/PRD.md), qui distingue le
         périmètre V1 (§3.1) de ce qui en est **explicitement exclu** (§3.2). Certaines exclusions
         sont délibérées : pas de multi-tenant, pas d'application native, pas de stockage de
-        téléphone ni de certificat médical (minimisation RGPD).
+        certificat médical ni de numéro de licence (minimisation RGPD). Le téléphone n'existe que
+        si l'adhérent le saisit lui-même pour le trombinoscope.
 
         Mieux vaut en discuter ici **avant** d'écrire du code.
 
