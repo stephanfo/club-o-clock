@@ -18,7 +18,7 @@ SERVER=""
 cleanup() {
   local code=$?
   [ "$code" = 0 ] || tail -n 40 "$WORK/sortie.txt" "$WORK/serve.log" 2>/dev/null >&2 || true
-  [ -z "$SERVER" ] || kill "$SERVER" 2>/dev/null || true
+  [ -z "$SERVER" ] || { kill "$SERVER" && wait "$SERVER"; } 2>/dev/null || true
   rm -rf "$WORK"
 }
 trap cleanup EXIT
@@ -181,6 +181,37 @@ rm storage/backups
 [ ! -d "$WORK/backups" ] || mv "$WORK/backups" storage/backups
 intact "sauvegarde impossible"; ouvert "sauvegarde impossible"
 ! table_presente || fail "Migration jouée sans sauvegarde"
+
+# --- Échange des fichiers interrompu --------------------------------------------------------------
+
+# Un faux « mv » qui, au 12e appel, échoue une fois ou tue le script.
+mkdir "$WORK/faux"
+cat > "$WORK/faux/mv" <<'MV'
+#!/bin/sh
+n=$(($(cat "$COMPTEUR") + 1))
+echo "$n" > "$COMPTEUR"
+if [ "$n" = 12 ]; then
+  [ "$PANNE" = tuer ] && kill -9 "$PPID"
+  exit 1
+fi
+exec /bin/mv "$@"
+MV
+chmod +x "$WORK/faux/mv"
+export COMPTEUR="$WORK/compteur"
+
+echo "→ Un fichier ne peut pas être remplacé : retour automatique"
+echo 0 > "$COMPTEUR"
+! PANNE=echec PATH="$WORK/faux:$PATH" maj --oui v9.0.0 || fail "Aurait dû échouer : mv en panne"
+dit "Les anciens ont été remis"
+dit "Le site est rouvert"
+intact "échange impossible"; ouvert "échange impossible"
+
+echo "→ Script tué au milieu de l'échange"
+echo 0 > "$COMPTEUR"
+! PANNE=tuer PATH="$WORK/faux:$PATH" maj --oui v9.0.0 || fail "Aurait dû être tué"
+[ ! -e artisan ] || fail "L'échange n'a pas été interrompu au milieu : l'essai ne prouve rien"
+bash storage/mise-a-jour/ancien/bin/mettre-a-jour.sh --annuler --oui >"$WORK/sortie.txt" 2>&1 </dev/null || fail "Retour impossible après un arrêt brutal"
+intact "arrêt brutal"; ouvert "arrêt brutal"
 
 # --- Échec après l'échange, puis retour ----------------------------------------------------------
 

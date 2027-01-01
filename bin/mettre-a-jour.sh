@@ -81,7 +81,9 @@ a_la_sortie() {
 }
 
 verifier_poste() {
-  [ -f artisan ] && [ -f .env ] || echouer "Aucune instance installée dans $RACINE (artisan ou .env manquant)."
+  # Pour --annuler, artisan peut manquer : un arrêt brutal pendant l'échange l'a laissé dans ancien/.
+  [ -f .env ] && { [ -f artisan ] || [ "$ACTION" = annuler ]; } \
+    || echouer "Aucune instance installée dans $RACINE (artisan ou .env manquant)."
   command -v "$PHP" >/dev/null 2>&1 || echouer "PHP introuvable ($PHP). Indique-le : PHP=/chemin/vers/php bin/mettre-a-jour.sh …"
   "$PHP" -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);' \
     || echouer "$PHP est trop ancien : il faut PHP 8.3. Indique le bon : PHP=/chemin/vers/php bin/mettre-a-jour.sh …"
@@ -433,6 +435,9 @@ main() {
 
   cd "$(dirname "$0")/.." || exit 1
   RACINE="$(pwd -P)"
+  # Lancé depuis la version mise de côté, seule copie restante après un arrêt brutal.
+  RACINE="${RACINE%/storage/mise-a-jour/ancien}"
+  cd "$RACINE" || exit 1
   TRAVAIL="$RACINE/storage/mise-a-jour"
 
   verifier_poste
