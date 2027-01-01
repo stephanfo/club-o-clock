@@ -462,6 +462,19 @@ section.alt { background: var(--slate-50); }
 }
 .cost .total th, .cost .total td { border-bottom: 0; color: var(--brand); font-weight: 800; }
 
+.roles { width: 100%; border-collapse: collapse; font-size: 15px; }
+.roles th, .roles td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--slate-200);
+  vertical-align: top;
+  text-align: left;
+}
+.roles th { width: 34%; padding-right: var(--space-4); font-weight: 700; color: var(--slate-700); }
+.roles td { color: var(--slate-600); }
+.roles tr:last-child th, .roles tr:last-child td { border-bottom: 0; }
+
+.print-only { display: none; }
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -599,4 +612,32 @@ footer a:hover { color: var(--paper); }
   padding-top: var(--space-6);
   font-size: 14px;
   color: rgba(255, 255, 255, 0.45);
+}
+
+/* --- Impression : la fiche « Pour le bureau » ------------------------------
+   Imprimer la page d'accueil donne la seule section #bureau, sur A4. Le texte est celui du
+   site : rien à recopier quand une réponse change. */
+@media print {
+  @page { size: A4; margin: 13mm; }
+
+  .topbar, .no-print, footer,
+  main > section:not(#bureau) { display: none !important; }
+  .print-only { display: block; }
+
+  body { font-size: 10pt; line-height: 1.4; overflow: visible; }
+  #bureau { padding: 0; background: none; }
+  .wrap { max-width: none; padding: 0; }
+  .section-head { max-width: none; margin-bottom: var(--space-4); }
+  .section-head h2 { font-size: 17pt; }
+  .section-head p { font-size: 10pt; margin-top: var(--space-2); }
+
+  .feats, .feats.duo { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .feats.duo { margin-top: var(--space-3); }
+  .feat { padding: var(--space-3); box-shadow: none; transform: none; break-inside: avoid; }
+  .feat h3 { font-size: 11.5pt; margin-bottom: var(--space-2); }
+  .feat p, .cost, .roles { font-size: 9.5pt; color: var(--ink); }
+  .feat .fine, .cost th small { font-size: 8.5pt; }
+  .feat p + p, .feat p + .cost, .cost + p { margin-top: var(--space-2); }
+  .cost th, .cost td, .roles th, .roles td { padding-block: 3px; }
+  .roles td { color: var(--ink); }
 }
