@@ -9,6 +9,18 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ### Ajouté
 
+- **Une invitation pour activer son compte.** À la création d'un adhérent, l'application lui envoie
+  un lien d'activation, dont la durée se règle dans Paramètres du club. Jusque-là, un compte créé par le bureau ne pouvait pas se
+  connecter par lien. L'admin peut renvoyer l'invitation, et l'adhérent choisit ensuite s'il veut un
+  mot de passe. Il peut le définir, le changer ou le retirer depuis son profil (#12).
+
+- **Un code à 6 chiffres avec le lien de connexion.** Sur iPhone, le lien reçu par email s'ouvre
+  dans Safari et laisse l'application installée déconnectée. Le code se saisit dans l'application
+  elle-même. Il est valable 15 minutes, comme le lien (#12).
+
+- **Dupliquer une séance depuis sa fiche.** Coachs et admins ouvrent un formulaire prérempli, à la
+  même heure une semaine plus tard. Le contenu, le parcours et l'album restent vides (#176).
+
 - **Un trombinoscope et un annuaire du club, sur accord.** Chacun choisit, donnée par donnée, ce
   qu'il partage : nom complet, photo, catégorie, anniversaire, email, téléphone. Sans accord, il
   apparaît en prénom + initiale, comme dans les listes d'inscrits ; aucun accord n'est pré-coché.
@@ -257,6 +269,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ### Modifié
 
+- **La palette par défaut devient neutre (indigo, ambre, cyan).** Un club qui n'a jamais enregistré
+  ses couleurs change d'apparence à la mise à jour. Pour retrouver les anciennes, saisir
+  `#69bf2d`, `#e4027d` et `#3c69bb` dans Paramètres du club **après** la mise à jour (#5).
+
+- **Le lien de réinitialisation du mot de passe expire en 15 minutes**, contre 60 auparavant, et une
+  réinitialisation déconnecte les sessions ouvertes (#12).
+
 - **Le dashboard devient un tableau de pilotage.** En tête, les séances des 15 prochains jours sans
   encadrant, puis les adhérents qui décrochent (absents au-delà d'un seuil réglable dans Paramètres,
   21 jours par défaut, et jamais venus), visibles de l'admin seul et jamais exportés. Suivent les
@@ -349,6 +368,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
   garde est **serveur** : un bouton grisé contourné ne déclenche rien.
 
 ### Corrigé
+
+- **Sécurité : les liens d'invitation ne restent plus lisibles dans la file d'envoi.** Le jeton est
+  effacé une fois l'email parti et masqué à l'écran. La mise à jour nettoie aussi les envois passés
+  (#12).
+
+- **Sécurité : un texte saisi ne peut plus devenir un lien dans un email du club**, et la taille des
+  photos du trombinoscope est plafonnée côté serveur (#178).
 
 - **Une instance n'est plus indexée par les moteurs de recherche.** Seule la démo l'était : la page
   de connexion d'un club pouvait apparaître dans Google. Toutes les pages portent désormais
