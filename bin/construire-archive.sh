@@ -53,7 +53,9 @@ php artisan front:check-drift
 # vite.config.js, package.json, package-lock.json et resources/ RESTENT : l'empreinte du front se
 # calcule sur eux. site/verifier-hebergement.php aussi, club:install réutilise ses contrôles.
 echo "→ Retrait de ce qui ne sert qu'à développer"
-rm -rf node_modules tests docker .github bin
+rm -rf node_modules tests docker .github
+# bin/mettre-a-jour.sh RESTE : c'est lui qui installera la version suivante.
+find bin -mindepth 1 ! -name mettre-a-jour.sh -delete
 rm -f .editorconfig .gitattributes .npmrc CLAUDE.md phpstan.neon phpstan-baseline.neon phpunit.xml
 find doc -mindepth 1 -maxdepth 1 ! -name INSTALL.md -exec rm -rf {} +
 find site -mindepth 1 -maxdepth 1 ! -name verifier-hebergement.php -exec rm -rf {} +
