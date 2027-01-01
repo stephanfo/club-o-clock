@@ -967,13 +967,13 @@ rm -rf club-o-clock && unzip -q club-o-clock-$V.zip      # $V : la nouvelle vers
 # Essai à blanc : liste ce qui serait supprimé, sans rien toucher.
 rsync -a --delete --dry-run --itemize-changes \
   --exclude=/.env --exclude=/storage/ --exclude=/public/storage \
-  --exclude=/.well-known/ --exclude=/.ovhconfig \
+  --exclude=/.well-known/ --exclude=/.ovhconfig --exclude=/.git/ \
   club-o-clock/ ~/www/ | grep deleting
 
 # Liste relue ? La même commande, pour de vrai.
 rsync -a --delete \
   --exclude=/.env --exclude=/storage/ --exclude=/public/storage \
-  --exclude=/.well-known/ --exclude=/.ovhconfig \
+  --exclude=/.well-known/ --exclude=/.ovhconfig --exclude=/.git/ \
   club-o-clock/ ~/www/
 ```
 
@@ -981,6 +981,11 @@ rsync -a --delete \
 > fichiers de l'application, qui sinon s'accumulent. Mais un fichier ajouté à la main partirait aussi :
 > s'il apparaît dans l'essai à blanc, lui ajouter un `--exclude`. Le `.env` et `storage/` appartiennent
 > au serveur et sont déjà exclus.
+
+> ⚠️ **Instance installée jusqu'ici par Git** (celui de l'hébergeur ou `git push`) ? Désactiver ce
+> déploiement dans l'espace client **avant** de passer à l'archive. Sinon, le prochain envoi Git
+> remplacerait le code de la version installée, sans toucher ni aux dépendances ni à l'interface
+> compilée. Le dossier `.git/` est exclu ci-dessus pour que rien ne soit supprimé sans décision.
 
 *En construisant soi-même* : récupérer le code **et rebuilder le front en local**.
 
