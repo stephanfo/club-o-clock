@@ -878,8 +878,10 @@ et compromis ops **assumés et documentés** plutôt qu'ignorés.
 ## 11. Conséquences opérationnelles & assouplissements ops
 
 - **CI/CD** : CI complète sur PR (lint, type-check, unit + E2E, couverture > 80 %) chez le fournisseur
-  CI ; **déploiement prod manuel** via le **git intégré OVH Pro** (push/pull sur l'hébergement en SSH)
-  + exécution des migrations/seed via la console du framework ; **garde-fou** sur la branche principale
+  CI ; **déploiement prod manuel** depuis l'**archive de release** (INSTALL §5 et §9.2),
+  en SSH + exécution des migrations/seed via la console du framework. Le git intégré OVH Pro est abandonné
+  (décision du 01/01/2027) : il ne livre ni `vendor/` ni l'interface compilée, et met le code en ligne avant
+  les migrations ; **garde-fou** sur la branche principale
   (protection + CI verte requise). Staging unique manuel en lieu et place de la preview-par-PR (§8.1) —
   faisable via un second site (l'offre Pro en autorise jusqu'à 100) ou une seconde base parmi les 10.
 - **Backups** : **reposer sur les sauvegardes natives OVH Pro** (BDD quotidiennes, rétention 30j ;
