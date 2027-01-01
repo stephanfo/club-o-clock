@@ -6,3 +6,7 @@ parameters:
     level: 5
     paths:
         - app
+
+    # Script autonome du site, dont club:install réutilise les contrôles : connu, pas analysé.
+    scanFiles:
+        - site/verifier-hebergement.php
