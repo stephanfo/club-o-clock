@@ -970,6 +970,9 @@ bin/mettre-a-jour.sh --essai v1.3.0      # montre ce qui changerait, sans rien m
 bin/mettre-a-jour.sh v1.3.0              # met à jour
 ```
 
+Sans argument, `bin/mettre-a-jour.sh` ouvre un menu : mettre à jour (la dernière version publiée est
+proposée), voir ce qui changerait, revenir en arrière ou sauvegarder.
+
 > **Combien de fois, combien de temps.** Quelques versions par an. Le site est en maintenance pendant
 > l'opération. Le club choisit quand mettre à jour : une instance qui n'est pas à jour continue de
 > fonctionner. Seuls les **correctifs de sécurité** sont à appliquer sans tarder, car seule la dernière

@@ -18,7 +18,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
   relance sans risque après une erreur (#182).
 - **Une ligne pour mettre à jour.** `bin/mettre-a-jour.sh v1.3.0` télécharge la version, contrôle son
   empreinte et le serveur, sauvegarde, remplace les fichiers, migre et vérifie que la page de connexion
-  répond. `--essai` montre d'abord les fichiers qui seraient retirés. `--annuler` remet la version
+  répond. Sans argument, il ouvre un menu. `--essai` montre d'abord les fichiers qui seraient retirés. `--annuler` remet la version
   d'avant et ses données. Le script arrive avec cette version : il sert à partir de la suivante (#186).
 - **`php artisan club:backup` et `club:restore`** sauvegardent et remettent la base et les fichiers du
   club, sans client MySQL sur le serveur. Les cinq dernières sauvegardes sont gardées (#186).

@@ -74,6 +74,26 @@ version_exigeante() {
 # --- Contrôles -----------------------------------------------------------------------------------
 
 maj() { bin/mettre-a-jour.sh "$@" >"$WORK/sortie.txt" 2>&1 </dev/null; }
+# Le menu ne s'ouvre que dans un terminal : on lui en donne un, et on tape les réponses à sa place.
+menu() { # réponses séparées par des espaces
+  printf '%s\n' $1 > "$WORK/reponses"
+  python3 - "$WORK/reponses" >"$WORK/sortie.txt" 2>&1 <<'PY'
+import os, pty, sys
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp("bin/mettre-a-jour.sh", ["bin/mettre-a-jour.sh"])
+os.write(fd, open(sys.argv[1], "rb").read())
+try:
+    while True:
+        data = os.read(fd, 4096)
+        if not data:
+            break
+        os.write(1, data)
+except OSError:
+    pass  # Linux signale ainsi la fin du terminal.
+sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
+PY
+}
 doit_reussir() { maj "$@" || fail "Échec inattendu : $*"; }
 doit_echouer() { ! maj "$@" || fail "Aurait dû échouer : $*"; }
 dit() { grep -qF -- "$1" "$WORK/sortie.txt" || fail "La sortie ne dit pas : $1"; }
@@ -165,6 +185,18 @@ doit_echouer v9.0.0
 dit "Confirmation impossible"
 intact "sans confirmation"
 
+echo "→ Menu : quitter, choix impossible, refus à la confirmation, essai à blanc"
+menu "3 q" || fail "Quitter le menu devrait réussir"
+dit "Choix inconnu."
+! grep -qF "Revenir à la version d'avant" "$WORK/sortie.txt" || fail "Le menu propose un retour impossible"
+! menu "1 v9.0.0 n" || fail "Un refus devrait arrêter la mise à jour"
+dit "Rien n'a été modifié."
+menu "2 v9.0.0" || fail "Essai à blanc par le menu"
+dit "Essai terminé"
+doit_echouer
+dit "ouvre un menu"
+intact "menu"; ouvert "menu"
+
 echo "→ Essai à blanc"
 doit_reussir --essai v9.0.0
 dit "public/fichier-du-club.txt"
@@ -225,7 +257,9 @@ doit_echouer --oui v9.0.0
 dit "n'est pas terminée"
 
 echo "→ Reprise, toujours cassée, puis retour en arrière"
-doit_echouer --reprendre
+! menu 1 || fail "La reprise aurait dû échouer"
+dit "n'est pas terminée"
+dit "Reprendre la mise à jour interrompue"
 echo "après la sauvegarde" > storage/app/public/trop-tard.txt
 doit_reussir --annuler --oui
 ouvert "retour en arrière"
@@ -260,7 +294,7 @@ echo "→ Retour en arrière après une mise à jour réussie"
 UN="$(adherents)"
 creer_compte second@exemple.fr
 [ "$(adherents)" != "$UN" ] || fail "Second compte non créé"
-doit_reussir --annuler --oui
+menu "3 o" || fail "Retour en arrière par le menu"
 ouvert "second retour"
 intact "second retour"
 [ "$(adherents)" = "$UN" ] || fail "La base n'est pas celle de la sauvegarde"

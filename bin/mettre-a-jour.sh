@@ -2,6 +2,7 @@
 #
 # Met à jour l'instance depuis l'archive d'une release (INSTALL §9.2).
 #
+#   bin/mettre-a-jour.sh                     ouvre un menu
 #   bin/mettre-a-jour.sh v1.3.0              met à jour
 #   bin/mettre-a-jour.sh --essai v1.3.0      montre ce qui changerait, sans rien modifier
 #   bin/mettre-a-jour.sh --reprendre         relance la fin d'une mise à jour interrompue
@@ -24,7 +25,7 @@ set -u
 # Entrées de premier niveau qui appartiennent au club ou à l'hébergeur : jamais déplacées.
 GARDES=".env .git .ovhconfig .user.ini .well-known storage"
 
-usage() { sed -n '3,14p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,15p' "$RACINE/bin/mettre-a-jour.sh" | sed 's/^# \{0,1\}//'; }
 dire() { printf '%s\n' "$*"; }
 etape() { printf '\n→ %s\n' "$*"; }
 echouer() { printf '\n✗ %s\n' "$*" >&2; exit 1; }
@@ -396,16 +397,81 @@ annuler() {
   dire "✓ Version précédente en place. Ouvre le site pour le vérifier."
 }
 
+# Dernière version publiée, ou rien : le menu s'en passe très bien.
+derniere_version() {
+  case "$RELEASES" in http*) ;; *) return 0 ;; esac
+  command -v curl >/dev/null 2>&1 || return 0
+  # GitHub redirige releases/latest vers releases/tag/<version>.
+  curl -sI --max-time 5 -o /dev/null -w '%{redirect_url}' "${RELEASES%/download}/latest" 2>/dev/null \
+    | sed -n 's|.*/releases/tag/||p'
+}
+
+demander_version() {
+  local proposee
+  proposee="$(derniere_version)"
+  if [ -n "$proposee" ]; then
+    printf 'Version à installer [%s] : ' "$proposee"
+  else
+    printf 'Version à installer (par exemple v1.3.0) : '
+  fi
+  read -r VERSION || true
+  VERSION="${VERSION:-$proposee}"
+  [ -n "$VERSION" ] || { dire "Rien n'a été modifié."; exit 1; }
+}
+
+# Ne propose que ce qui est possible dans l'état actuel, et ne fait que remplir ACTION, ESSAI et VERSION :
+# la suite, confirmation comprise, est celle de la ligne de commande.
+menu() {
+  local choix="" en_cours=0 annulable=0
+  [ ! -f "$TRAVAIL/en-cours" ] || en_cours=1
+  [ ! -f "$TRAVAIL/nouvelles" ] || annulable=1
+
+  dire "Club'O'Clock, $RACINE"
+  if [ "$en_cours" = 1 ]; then
+    dire "⚠ La mise à jour vers $(cat "$TRAVAIL/version" 2>/dev/null) n'est pas terminée."
+  elif [ "$annulable" = 1 ]; then
+    dire "Dernière mise à jour : $(cat "$TRAVAIL/version" 2>/dev/null)"
+  fi
+  dire ""
+  if [ "$en_cours" = 1 ]; then
+    dire "  1) Reprendre la mise à jour interrompue"
+  else
+    dire "  1) Mettre à jour"
+    dire "  2) Voir ce qu'une mise à jour changerait, sans rien modifier"
+  fi
+  [ "$annulable" = 0 ] || dire "  3) Revenir à la version d'avant, base comprise"
+  dire "  4) Sauvegarder maintenant"
+  dire "  q) Quitter"
+
+  while :; do
+    printf '\nTon choix : '
+    read -r choix || choix=q
+    case "$choix$en_cours$annulable" in
+      11?) ACTION=reprendre; return ;;
+      10?) demander_version; return ;;
+      20?) ESSAI=1; demander_version; return ;;
+      3?1) ACTION=annuler; return ;;
+      4??) ACTION=sauvegarder; return ;;
+      q?? | Q??) exit 0 ;;
+      *) dire "Choix inconnu." ;;
+    esac
+  done
+}
+
+sauvegarder() {
+  "$PHP" artisan club:backup
+}
+
 main() {
   PHP="${PHP:-php}"
   RELEASES="${CLUBOCLOCK_RELEASES:-https://github.com/stephanfo/club-o-clock/releases/download}"
   VERSION="" ARCHIVE="" ACTION=mettre_a_jour ESSAI=0 OUI=0 PHASE=rien FERME_ICI=0 VERROU=0 NOUVEAU=""
-  GARDER=()
+  GARDER=() AIDE=0
 
   local arg
   for arg in "$@"; do
     case "$arg" in
-      -h | --help | --aide) usage; exit 0 ;;
+      -h | --help | --aide) AIDE=1 ;;
       --essai) ESSAI=1 ;;
       --oui) OUI=1 ;;
       --annuler) ACTION=annuler ;;
@@ -425,11 +491,6 @@ main() {
     esac
   done
 
-  if [ "$ACTION" = mettre_a_jour ]; then
-    [ -n "$VERSION" ] || { usage; exit 1; }
-    [[ "$VERSION" =~ ^[A-Za-z0-9._-]+$ ]] || echouer "Version refusée : $VERSION"
-    [[ ! "$VERSION" =~ ^[0-9] ]] || VERSION="v$VERSION"
-  fi
   # Avant de changer de dossier : le chemin donné est relatif à celui de l'appel.
   case "$ARCHIVE" in '' | /*) ;; *) ARCHIVE="$PWD/$ARCHIVE" ;; esac
 
@@ -440,6 +501,18 @@ main() {
   cd "$RACINE" || exit 1
   TRAVAIL="$RACINE/storage/mise-a-jour"
 
+  [ "$AIDE" = 0 ] || { usage; exit 0; }
+
+  # Sans argument : un menu, sauf si personne n'est là pour répondre.
+  if [ $# = 0 ] && [ -t 0 ]; then
+    menu
+  fi
+
+  if [ "$ACTION" = mettre_a_jour ]; then
+    [ -n "$VERSION" ] || { usage; exit 1; }
+    [[ "$VERSION" =~ ^[A-Za-z0-9._-]+$ ]] || echouer "Version refusée : $VERSION"
+    [[ ! "$VERSION" =~ ^[0-9] ]] || VERSION="v$VERSION"
+  fi
   verifier_poste
   for arg in ${GARDER[@]+"${GARDER[@]}"}; do
     existe "$arg" || echouer "--garder : $arg n'existe pas."
