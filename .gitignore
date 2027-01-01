@@ -57,3 +57,8 @@ Thumbs.db
 # de production contient des données personnelles — un `git add -A` distrait suffirait à les
 # publier, sans retour possible une fois poussé. Même raisonnement que la liste blanche des .env.
 /tmp/
+
+# Sauvegardes et fichiers de travail des mises à jour (club:backup, bin/mettre-a-jour.sh) : données
+# personnelles du club, propres au serveur.
+/storage/backups/
+/storage/mise-a-jour/
