@@ -180,6 +180,10 @@ de vue de **celui qui met à jour son instance** :
 | **MINEUR** — 1.1.0 | Fonctionnalité nouvelle. Migrations jouées par la checklist habituelle, **rien à décider**. |
 | **CORRECTIF** — 1.0.1 | Correction de bug, **aucune migration**. |
 
+Pousser le tag suffit : `.github/workflows/release.yml` construit l'archive prête à déployer, l'installe
+sur une base vide de chaque moteur, puis l'attache à la release. Pour l'essayer en local :
+`./bin/construire-archive.sh essai HEAD`, puis `./bin/essayer-archive.sh`.
+
 Les versions sortent **quand un lot cohérent est prêt**, sans cadence annoncée : le projet est
 maintenu bénévolement par une seule personne, et un rythme promis puis non tenu vaut moins que pas
 de rythme du tout. **Une exception** : un correctif de **sécurité** part seul et sans attendre (cf.

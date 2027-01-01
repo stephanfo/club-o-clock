@@ -9,6 +9,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ### Ajouté
 
+- **Une archive prête à déployer.** Chaque version publiée porte un fichier zip qui contient les
+  dépendances et l'interface déjà compilée, avec son empreinte SHA-256. Plus besoin de Composer ni de
+  Node sur son ordinateur. L'archive est installée pour de vrai sur MySQL et MariaDB avant d'être
+  publiée (#182).
+- **`php artisan club:install`** mène la première installation : contrôle du serveur, fichier `.env`,
+  clés, base de données, catalogues, premier compte administrateur, ligne de tâche planifiée. Elle se
+  relance sans risque après une erreur (#182).
 - **« Mon hébergement convient-il ? »** Une page du site pose quatre questions, fournit un message à
   envoyer à l'hébergeur et un fichier PHP qui contrôle sur place la version et les extensions (#194).
 - **Une fiche d'une page pour les adhérents**, à compléter avec l'adresse et le contact du club puis à
@@ -16,6 +23,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ### Modifié
 
+- **Le guide d'installation part de l'archive**, pour la première installation comme pour les mises à
+  jour. Construire soi-même reste documenté pour les contributeurs (#182).
 - **La fiche « Pour le bureau » précise qui sauvegarde et qui fait quoi**, et s'imprime pour une
   réunion (#197).
 - **Le guide d'installation cite toutes les extensions PHP exigées.** Plusieurs, présentes chez la

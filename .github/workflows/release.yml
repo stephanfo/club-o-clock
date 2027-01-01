@@ -1,0 +1,148 @@
+name: Archive de release
+
+# Produit l'archive prête à déployer (code + vendor/ + front compilé) que les clubs téléchargent, et
+# l'attache à la GitHub Release du tag avec son empreinte SHA-256 (INSTALL §5).
+#
+# Trois temps : construire, INSTALLER l'archive sur une base vide de chaque moteur supporté, puis
+# seulement publier. Une archive qui ne s'installe pas n'atteint jamais la page des releases.
+#
+# Sur une PR qui touche à la fabrication ou à l'installation, et à la demande (workflow_dispatch),
+# tout est joué SAUF la publication : l'archive ne se découvre pas cassée le jour du tag.
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'bin/**'
+      - '.github/workflows/release.yml'
+      - '.env.example'
+      - 'composer.lock'
+      - 'package-lock.json'
+      - 'app/Support/Install/**'
+      - 'app/Console/Commands/InstallCommand.php'
+      - 'site/verifier-hebergement.php'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Hors tag, un nom qui ne peut pas passer pour une version publiée.
+  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'essai' }}
+
+jobs:
+  construire:
+    name: Construire l'archive
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, openssl, bcmath, intl, fileinfo, zip, gd
+          tools: composer:v2
+          coverage: none
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Construire
+        run: ./bin/construire-archive.sh "$VERSION" HEAD
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  essayer:
+    name: Installer l'archive (${{ matrix.sgbd }})
+    needs: construire
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sgbd: mysql
+            image: mysql:8.4
+          - sgbd: mariadb
+            image: mariadb:11.4
+    services:
+      db:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cluboclock_essai
+        ports:
+          - 3306:3306
+    env:
+      DB_CONNECTION: ${{ matrix.sgbd }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: cluboclock_essai
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v4
+
+      # Sans Composer : l'archive doit se suffire à elle-même.
+      - name: Installer PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, openssl, bcmath, intl, fileinfo, zip, gd
+          tools: none
+          coverage: none
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: archive
+          path: dist/
+
+      - name: Attendre que la base réponde
+        run: |
+          for i in $(seq 1 30); do
+            if mysqladmin ping -h 127.0.0.1 -P 3306 -uroot -proot --silent 2>/dev/null; then
+              echo "Base prête."; exit 0
+            fi
+            sleep 2
+          done
+          echo "La base n'a pas répondu dans le délai imparti."; exit 1
+
+      - name: Installer comme un club
+        run: ./bin/essayer-archive.sh "dist/club-o-clock-$VERSION.zip"
+
+  publier:
+    name: Publier dans la release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: essayer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: archive
+          path: dist/
+
+      # La release existe déjà quand le tag a été créé depuis la page « Releases » : ses notes sont
+      # conservées. Sinon elle est créée avec ses fichiers, pour que l'email « Watch → Releases »
+      # ne parte pas avant que l'archive soit là.
+      - name: Attacher l'archive et son empreinte
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" dist/* --clobber
+          else
+            gh release create "$VERSION" dist/* --verify-tag --title "$VERSION" \
+              --notes "Ce que cette version change : [CHANGELOG](https://github.com/$GH_REPO/blob/$VERSION/CHANGELOG.md)."
+          fi

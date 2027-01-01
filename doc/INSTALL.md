@@ -19,8 +19,8 @@ sur VPS · instance de démonstration · flux réseau sortants · maintenance et
 |---|---|---|
 | **PHP** | ≥ 8.3 | Extensions : `pdo_mysql`, `mbstring`, `openssl`, `bcmath`, `intl`, `fileinfo`, `zip`, `gd` (avec WebP) ; `exif` recommandée (redresse les photos du trombinoscope). Presque toujours déjà actives, mais requises aussi : `curl`, `dom`, `simplexml`, `xml`, `xmlreader`, `xmlwriter`, `libxml`, `zlib`, `iconv`, `ctype`, `filter`, `session`, `tokenizer` |
 | **MariaDB** ou **MySQL** | MariaDB ≥ 10.6 · MySQL ≥ 8.0 | Moteur **InnoDB**. Les deux sont joués à chaque intégration continue (MySQL 8.4, MariaDB 11.4) : ce n'est pas une compatibilité annoncée mais non vérifiée. |
-| **Composer** | ≥ 2 | Dépendances PHP |
-| **Node.js + npm** | ≥ 20 | **Build des assets uniquement** — pas nécessaire sur le serveur (cf. §5) |
+| **Composer** | ≥ 2 | Dépendances PHP. **Inutile avec l'archive prête à déployer** (§5), qui les contient |
+| **Node.js + npm** | ≥ 20 | **Build des assets uniquement**, jamais sur le serveur. **Inutile avec l'archive** (§5) |
 | **Chromium (Playwright)** | — | **Tests navigateur en local uniquement**, optionnel : `npx playwright install chromium` (cf. [`tests/E2E/README.md`](https://github.com/stephanfo/club-o-clock/blob/main/tests/E2E/README.md)) |
 
 > **Pas encore d'hébergement, ou un doute sur le sien ?** La page
@@ -214,6 +214,9 @@ passe n'est jamais coupé.
 Push web natif **VAPID** : aucun service tiers, aucun flux hors-UE — le navigateur parle
 directement à son propre serveur push. Deux prérequis en plus de l'email.
 
+> **Installé avec `club:install` (§5) ?** Les clés sont déjà générées et le driver déjà réglé : passer
+> directement au point 2.
+
 **1. Générer la paire de clés**, propre à l'instance :
 
 ```bash
@@ -382,40 +385,73 @@ compte propre, avec compte propre sous tutelle, ou autonome).
 
 ## 5. Déploiement A — hébergement mutualisé (OVH Pro et similaires)
 
-Cible de référence. Le principe tient en une phrase : **on builde le front en local, on ne transfère
-que le résultat.**
+Cible de référence. Deux façons d'y amener l'application :
+
+| Voie | Pour qui | Sur son ordinateur |
+|---|---|---|
+| **Archive prête à déployer** (recommandée) | Un club qui installe une version publiée | Rien à installer |
+| **Construire soi-même** (§5.1 et §5.2) | Un contributeur, ou un club qui modifie le code | Git, Node et npm |
 
 ### Première installation, dans l'ordre
 
-Les sections suivantes détaillent chaque geste ; voici leur enchaînement pour une instance neuve.
-
-1. **Prendre l'hébergement** — avec accès SSH, PHP ≥ 8.3 et une base MySQL ou MariaDB (§1) —,
-   créer la base, et y faire pointer le domaine ou le sous-domaine du club, en HTTPS.
-2. **Sur son ordinateur** : récupérer le code (`git clone`, §2) et builder le front (§5.1).
-3. **Transférer** les fichiers sur l'hébergement (§5.2).
-4. **En SSH, dans le dossier du site** : copier `.env.example` en `.env` et le remplir (§3 —
-   base de données, `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`, email), puis :
-   ```bash
-   composer install --no-dev --optimize-autoloader
-   php artisan key:generate          # une seule fois : la clé chiffre les sessions
-   ```
-5. **Dérouler la checklist du §5.3**.
-6. **Peupler les catalogues**, une seule fois : `php artisan db:seed --force`.
-7. **Créer la tâche planifiée** (§5.4).
-8. **Créer le premier compte** — `php artisan club:create-admin` —, puis dérouler la checklist club
-   du §4 depuis l'interface.
+1. **Prendre l'hébergement** avec accès SSH, PHP ≥ 8.3 et une base MySQL ou MariaDB (§1). Créer la
+   base, et y faire pointer le domaine ou le sous-domaine du club, en HTTPS.
+2. **Déposer l'archive** sur l'hébergement et lancer `php artisan club:install` (ci-dessous).
+3. **Régler l'envoi des emails** dans le `.env` (§3.1). Tant que ce n'est pas fait, aucun email ne part.
+4. **Dérouler la checklist du §5.3**, sans sa ligne `composer install`.
+5. **Créer la tâche planifiée** (§5.4).
+6. **Se connecter** avec le compte créé à l'étape 2, puis dérouler la checklist club du §4 depuis
+   l'interface.
 
 Compter une demi-journée de bout en bout, création du compte Brevo et réglage SPF/DKIM du domaine
 compris (§3.1).
 
-> ⚠️ Sur mutualisé, `npm install` / `npm run build` ne sont **pas** exécutables en SSH (pas de
-> toolchain Node fiable, quotas process et mémoire). En revanche `composer install` et les
-> commandes `artisan` — du PHP pur — passent normalement.
->
-> Corollaire : **ne jamais copier `node_modules/`** sur le serveur. Vite compile les sources en
-> bundles statiques dans `public/build/` — c'est le **seul** livrable front.
+### Déposer l'archive et l'installer
+
+Chaque version publiée porte une archive `club-o-clock-vX.Y.Z.zip` sur la
+[page des versions](https://github.com/stephanfo/club-o-clock/releases), avec son empreinte SHA-256.
+Elle contient le code, les dépendances PHP et l'interface compilée. Les versions 1.1.0 et antérieures
+n'en ont pas.
+
+Tout se passe **en SSH sur l'hébergement**. Remplacer `v1.2.0` par la version voulue, et `~/www` par le
+dossier que sert le domaine :
+
+```bash
+cd ~
+V=v1.2.0
+curl -fLO https://github.com/stephanfo/club-o-clock/releases/download/$V/club-o-clock-$V.zip
+curl -fLO https://github.com/stephanfo/club-o-clock/releases/download/$V/club-o-clock-$V.zip.sha256
+sha256sum -c club-o-clock-$V.zip.sha256      # doit répondre « OK » (ou « Réussi »)
+
+unzip -q club-o-clock-$V.zip                 # crée le dossier club-o-clock/
+cp -a club-o-clock/. ~/www/                  # le point final emporte aussi les fichiers cachés
+
+cd ~/www
+php artisan club:install
+```
+
+`club:install` contrôle le serveur, demande l'adresse du site, l'email du premier administrateur et les
+accès à la base, puis fait le reste : fichier `.env`, clés, tables, catalogues, lien du logo et compte
+administrateur. Elle finit par la ligne de tâche planifiée à recopier.
+
+> **Une erreur en route ?** Corriger et relancer `php artisan club:install`. La commande garde les clés,
+> les réglages et les données déjà en place, et ne fait que ce qui manque.
+
+> ⚠️ **Transfert depuis son ordinateur plutôt qu'en SSH ?** C'est possible en SFTP, après avoir
+> décompressé l'archive. Afficher d'abord les fichiers cachés dans le client : sans `.htaccess`, le site
+> ne répond pas et ses dossiers internes ne sont plus protégés. Sans `.env.example`, `club:install`
+> s'arrête.
+
+> ⚠️ Ne jamais lancer `npm` sur un mutualisé : il n'y a ni Node fiable ni mémoire suffisante. Les
+> commandes `artisan` et `composer`, du PHP pur, y passent normalement.
+
+Les deux sections suivantes ne concernent que ceux qui **construisent eux-mêmes**. Avec l'archive,
+passer au §5.3.
 
 ### 5.1 Builder le front en local
+
+Récupérer le code (`git clone`, §2), puis compiler l'interface. Vite réunit les sources en bundles
+statiques dans `public/build/`, le **seul** livrable front : `node_modules/` ne va jamais sur le serveur.
 
 ```bash
 npm ci
@@ -445,7 +481,7 @@ hors Git.
 
 ### 5.2 Transférer
 
-Deux voies, au choix. **La voie FTP/SFTP est celle qui a réellement servi à déployer ce projet** ;
+Deux voies, au choix. **La voie SFTP est celle qui a réellement servi à déployer ce projet** :
 le transfert lui-même s'y fait avec un client graphique. L'étape suivante (§5.3), elle, demande
 la ligne de commande en SSH, quelle que soit la voie.
 
@@ -501,6 +537,13 @@ rsync -az --delete public/build/ <user>@<ssh-host>:<docroot>/public/build/
 > Plus rapide à répéter, mais **ne dispense d'aucune étape du §5.3** — et surtout pas du transfert
 > séparé de `public/build/`, que `git push` ignore par construction.
 
+**À la première installation**, une fois les fichiers en place, lancer en SSH dans le dossier du site :
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan club:install
+```
+
 > ⚠️ **Quelle que soit la voie**, `.env` et `storage/` restent la propriété du serveur, et la
 > checklist du §5.3 reste obligatoire.
 
@@ -518,7 +561,7 @@ rsync -az --delete public/build/ <user>@<ssh-host>:<docroot>/public/build/
 **Checklist à dérouler d'un bloc après chaque transfert** (copiable telle quelle) :
 
 ```bash
-composer install --no-dev --optimize-autoloader   # si vendor/ a changé
+composer install --no-dev --optimize-autoloader   # PAS avec l'archive, qui contient déjà vendor/
 php artisan migrate:status                        # repère les migrations « Pending »
 php artisan migrate --force                       # ⚠ obligatoire dès qu'une est en attente
 [ -e public/storage ] || { rm -f public/storage; ln -s ../storage/app/public public/storage; }  # ⚠ lien RELATIF
@@ -647,8 +690,12 @@ ce soit une panne — il se rallume au passage suivant.
 
 Plus de liberté, plus d'administration système à ta charge. Les différences avec le §5 :
 
-**Build sur place possible.** Node étant installé, `npm ci && npm run build` tourne sur le serveur —
-plus de transfert séparé de `public/build/`.
+**Installation.** L'archive s'utilise comme au §5 : la décompresser dans `/var/www/club-o-clock`, puis
+lancer `php artisan club:install` avec le compte propriétaire des fichiers. Régler les permissions
+ci-dessous **après**, car la commande crée des fichiers à son nom.
+
+**Build sur place possible** pour qui construit soi-même : Node étant installé, `npm ci && npm run build`
+tourne sur le serveur, sans transfert séparé de `public/build/`.
 
 **Racine web = `public/`.** C'est le point le plus important : exposer la racine du projet mettrait
 `.env` en ligne. Bloc nginx minimal :
@@ -681,7 +728,11 @@ server {
 ```bash
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
+chgrp www-data .env && chmod 640 .env     # le serveur web le lit, sans pouvoir l'écrire
 ```
+
+> Sans la dernière ligne, l'application répond 500 : `club:install` crée le `.env` lisible par son seul
+> propriétaire.
 
 **Cron** — même ligne unique qu'en §5.4, dans la crontab de l'utilisateur web :
 
@@ -905,25 +956,51 @@ trouve ce qu'il faudra annoncer au club.
 **2. Sauvegarder avant de toucher à quoi que ce soit** — base **et** `storage/app/` (cf. §9). Non
 négociable dès que la mise à jour embarque une migration : une migration ne se défait pas.
 
-**3. Récupérer le code, puis REBUILDER LE FRONT en local.**
+**3 et 4. Remplacer le code.** Selon la façon dont l'instance a été installée.
+
+*Avec l'archive* : la télécharger et vérifier son empreinte comme au §5, puis, en SSH :
+
+```bash
+cd ~
+rm -rf club-o-clock && unzip -q club-o-clock-$V.zip      # $V : la nouvelle version
+
+# Essai à blanc : liste ce qui serait supprimé, sans rien toucher.
+rsync -a --delete --dry-run --itemize-changes \
+  --exclude=/.env --exclude=/storage/ --exclude=/public/storage \
+  --exclude=/.well-known/ --exclude=/.ovhconfig \
+  club-o-clock/ ~/www/ | grep deleting
+
+# Liste relue ? La même commande, pour de vrai.
+rsync -a --delete \
+  --exclude=/.env --exclude=/storage/ --exclude=/public/storage \
+  --exclude=/.well-known/ --exclude=/.ovhconfig \
+  club-o-clock/ ~/www/
+```
+
+> 🚨 **`--delete` retire du site tout ce que l'archive ne contient pas.** C'est voulu pour les anciens
+> fichiers de l'application, qui sinon s'accumulent. Mais un fichier ajouté à la main partirait aussi :
+> s'il apparaît dans l'essai à blanc, lui ajouter un `--exclude`. Le `.env` et `storage/` appartiennent
+> au serveur et sont déjà exclus.
+
+*En construisant soi-même* : récupérer le code **et rebuilder le front en local**.
 
 ```bash
 git pull
 npm ci && npm run build          # ⚠ l'étape qu'on oublie
 ```
 
-> 🚨 **C'est le point de chute de cette procédure.** Le code PHP et les vues voyagent par Git ; les
-> bundles CSS/JS, **non** (`public/build/` est gitignoré, cf. §5.1). Sauter le rebuild déploie le
-> HTML du nouveau code avec le style de l'ancien, **sans aucune erreur** — cf. §10, « Le code est
-> déployé mais le style ne suit pas ». `npm ci` et non `npm install` : le lockfile a pu bouger.
+> 🚨 **C'est le point de chute de cette voie.** Le code PHP et les vues voyagent par Git, les bundles
+> CSS/JS, **non** (`public/build/` est gitignoré, cf. §5.1). Sauter le rebuild déploie le HTML du
+> nouveau code avec le style de l'ancien, **sans aucune erreur** (cf. §10, « Le code est déployé mais le
+> style ne suit pas »). `npm ci` et non `npm install` : le lockfile a pu bouger.
 >
 > `npm run build` inscrit une empreinte dans le bundle, ce qui rend l'oubli détectable au temps 6.
 
-**4. Transférer** (cf. §5.2) : l'arbre du projet **et** `public/build/`, en **supprimant d'abord le
-dossier distant** pour ne pas accumuler les anciens bundles. Ne jamais écraser `.env` ni `storage/`
-— ils appartiennent au serveur.
+Transférer ensuite (cf. §5.2) l'arbre du projet **et** `public/build/`, en **supprimant d'abord le
+dossier distant** pour ne pas accumuler les anciens bundles. Ne jamais écraser `.env` ni `storage/`.
 
-**5. Dérouler la checklist SSH du §5.3 en entier** (ou §6 sur VPS). Intégralement, y compris
+**5. Dérouler la checklist SSH du §5.3 en entier**, VPS compris, sans sa ligne `composer install` si l'on
+part de l'archive. Intégralement, y compris
 `migrate --force` : transférer des fichiers ne joue pas les migrations, et une migration oubliée
 tombe en 500 **après authentification**, donc invisible depuis la page d'accueil.
 

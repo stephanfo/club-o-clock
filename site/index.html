@@ -540,31 +540,27 @@
       <div class="steps">
         <div class="step">
           <h3>Déposer le code</h3>
-          <p>Sur un hébergement mutualisé PHP 8.3 avec MySQL ou MariaDB et accès SSH. L'interface
-            se compile sur son ordinateur, puis tout part par SFTP.</p>
+          <p>Sur un hébergement mutualisé PHP 8.3 avec MySQL ou MariaDB et accès SSH. L'archive de
+            chaque version est prête à déployer&nbsp;: rien à installer sur son ordinateur.</p>
         </div>
         <div class="step">
           <h3>Configurer</h3>
-          <p>Le fichier <code>.env</code>, la base de données, l'envoi d'email, et une
+          <p>Une commande pose les questions et prépare la base et le premier compte. Restent l'envoi
+            d'email et une
             <b>tâche planifiée</b> — c'est elle qui cadence les notifications et la météo.</p>
         </div>
         <div class="step">
-          <h3>Créer le premier compte</h3>
-          <p>Une commande en SSH, et le bureau prend la main sur le reste depuis l'interface.</p>
+          <h3>Passer la main</h3>
+          <p>Le premier administrateur se connecte, et le bureau règle le reste depuis l'interface.</p>
         </div>
       </div>
 
       <div class="codeblock">
-        <span class="c"># sur ton ordinateur</span><br>
-        <span class="p">$</span> git clone https://github.com/stephanfo/club-o-clock.git<br>
-        <span class="p">$</span> npm ci &amp;&amp; npm run build <span class="c"># l'interface, à envoyer avec le code par SFTP</span><br>
-        <span class="c"># sur l'hébergement, en SSH, une fois le .env rempli</span><br>
-        <span class="p">$</span> composer install --no-dev --optimize-autoloader<br>
-        <span class="p">$</span> php artisan key:generate<br>
-        <span class="p">$</span> php artisan migrate --force<br>
-        <span class="p">$</span> php artisan db:seed --force <span class="c"># catalogues — indispensable, même en production</span><br>
-        <span class="p">$</span> php artisan club:create-admin <span class="c"># le seul point d'entrée d'une base vide</span><br>
-        <span class="c"># puis la checklist du guide : lien du logo, caches, tâche planifiée</span>
+        <span class="c"># sur l'hébergement, en SSH, une fois l'archive téléchargée</span><br>
+        <span class="p">$</span> unzip -q club-o-clock-vX.Y.Z.zip<br>
+        <span class="p">$</span> cp -a club-o-clock/. ~/www/ &amp;&amp; cd ~/www<br>
+        <span class="p">$</span> php artisan club:install <span class="c"># .env, clés, base, catalogues, premier compte</span><br>
+        <span class="c"># puis la suite du guide : email, caches, tâche planifiée</span>
       </div>
 
       <p style="margin-top: var(--space-8);">

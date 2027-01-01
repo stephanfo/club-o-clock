@@ -41,6 +41,9 @@ Thumbs.db
 /site/public/img/
 /_site
 
+# Archive de release, produite par bin/construire-archive.sh
+/dist/
+
 # OS / éditeur
 .DS_Store
 
