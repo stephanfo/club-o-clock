@@ -657,7 +657,30 @@ footer a:hover { color: var(--paper); }
 }
 .message > * + * { margin-top: var(--space-3); }
 
-/* --- Impression : la fiche « Pour le bureau » ------------------------------
+/* --- Fiche adhérents : une page A4, et lisible au téléphone ---------------- */
+.fiche-mode { margin-bottom: var(--space-12); max-width: 720px; }
+.fiche-mode h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+.fiche-mode p { margin-top: var(--space-4); }
+.fiche-club, .fiche-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.fiche-club { margin-bottom: var(--space-4); }
+.fiche-club label { font-weight: 600; }
+.fiche-club input {
+  display: block; width: 100%; min-height: 44px; margin-top: var(--space-2); padding: 0 var(--space-3);
+  border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+  font: inherit; font-weight: 400; color: var(--ink);
+}
+.fiche ol { padding-left: 1.3em; }
+.fiche li + li, .fiche .feat p + p, .fiche ol + p { margin-top: var(--space-2); }
+.fiche-captures { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-12); }
+/* Cadrées au-dessus de la barre d'onglets, qui a changé depuis ces captures. */
+.fiche-captures img { width: min(260px, 100%); height: auto; aspect-ratio: 390 / 776; object-fit: cover; object-position: top; border: 1px solid var(--slate-200); border-radius: var(--radius-lg); }
+.fiche-captures figcaption { flex-basis: 100%; color: var(--slate-600); font-size: 15px; }
+@media (min-width: 768px) {
+  .fiche-club, .fiche-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fiche-large { grid-column: 1 / -1; }
+}
+
+/* --- Impression : fiches « Pour le bureau » et adhérents ------------------------------
    Imprimer la page d'accueil donne la seule section #bureau, sur A4. Le texte est celui du
    site : rien à recopier quand une réponse change. */
 @media print {
@@ -683,4 +706,12 @@ footer a:hover { color: var(--paper); }
   .feat p + p, .feat p + .cost, .cost + p { margin-top: var(--space-2); }
   .cost th, .cost td, .roles th, .roles td { padding-block: 3px; }
   .roles td { color: var(--ink); }
+
+  .fiche { padding: 0; }
+  .fiche-club, .fiche-grille { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .fiche-club { margin-bottom: var(--space-3); }
+  .fiche-club input { min-height: 9mm; outline: none; box-shadow: none; }
+  .fiche-club input::placeholder { color: transparent; }
+  .fiche-large { grid-column: 1 / -1; }
+  .fiche li { font-size: 9.5pt; }
 }

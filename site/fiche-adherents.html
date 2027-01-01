@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La fiche des adhérents · Club'O'Clock</title>
+<meta name="description" content="Une page à compléter et à imprimer pour expliquer Club'O'Clock aux adhérents : se connecter, s'inscrire aux séances, installer l'application.">
+<link rel="canonical" href="https://cluboclock.ratelet.fr/fiche-adherents.html">
+
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta name="theme-color" content="#4338CA">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cluboclock.ratelet.fr/fiche-adherents.html">
+<meta property="og:title" content="La fiche des adhérents · Club'O'Clock">
+<meta property="og:description" content="Une page à compléter et à imprimer pour expliquer Club'O'Clock aux adhérents : se connecter, s'inscrire aux séances, installer l'application.">
+<meta property="og:image" content="https://cluboclock.ratelet.fr/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="topbar">
+  <!--
+    Menu sans JavaScript : une case à cocher visuellement masquée porte l'état ouvert/fermé,
+    et le label lui sert de bouton. Fonctionne partout, y compris si le script ne charge pas,
+    et reste accessible au clavier — la case est focusable et se coche à la barre d'espace.
+  -->
+  <input type="checkbox" id="menu" class="menu-state">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="Club'O'Clock, accueil"><img src="/assets/logo-blanc.svg" alt="Club'O'Clock"></a>
+
+    <label for="menu" class="burger" aria-label="Ouvrir le menu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </label>
+
+    <nav>
+      <a href="/#fonctionnalites">Fonctionnalités</a>
+      <a href="/#apercu">Aperçu</a>
+      <a href="/#bureau">Pour le bureau</a>
+      <a href="/doc/">Documentation</a>
+      <a href="https://github.com/stephanfo/club-o-clock">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <section class="fiche">
+    <div class="wrap">
+
+      <div class="fiche-mode no-print">
+        <h1>La fiche à donner aux adhérents</h1>
+        <p>Complète l'adresse et le contact, puis imprime la page ou enregistre-la en PDF. Ce que tu écris
+          reste dans cette page et n'est envoyé nulle part.</p>
+        <p><button type="button" class="btn btn-outline" onclick="window.print()">Imprimer la fiche</button></p>
+      </div>
+
+      <div class="section-head">
+        <h2>Le planning du club sur ton téléphone</h2>
+        <p>Les séances, tes inscriptions et les annulations, au même endroit.</p>
+      </div>
+
+      <div class="fiche-club">
+        <label>Adresse de l'application
+          <input type="text" autocomplete="off" spellcheck="false" placeholder="https://"></label>
+        <label>Une question&nbsp;? Contacte
+          <input type="text" autocomplete="off" placeholder="Nom, email ou téléphone"></label>
+      </div>
+
+      <div class="fiche-grille">
+        <div class="feat">
+          <h3>1. Active ton compte</h3>
+          <ol>
+            <li>Ouvre l'invitation reçue par email et touche le lien. Il a une durée limitée.</li>
+            <li>Choisis un mot de passe si tu veux. C'est pratique dans l'application installée.</li>
+          </ol>
+          <p>Pas d'invitation&nbsp;? Regarde dans les indésirables, puis demande au club de la renvoyer.</p>
+        </div>
+
+        <div class="feat">
+          <h3>2. Connecte-toi</h3>
+          <p>Saisis ton email et touche <b>Envoyer le lien</b>. Le lien reçu marche une seule fois, pendant
+            15&nbsp;minutes.</p>
+          <p>Dans l'application installée, saisis plutôt le <b>code</b> écrit dans le même email, ou ton mot
+            de passe.</p>
+        </div>
+
+        <div class="feat">
+          <h3>3. Inscris-toi aux séances</h3>
+          <ol>
+            <li>Dans <b>Planning</b>, choisis Jour, Semaine ou Mois, puis ouvre une séance.</li>
+            <li>Touche <b>S'inscrire</b>. Le planning affiche «&nbsp;Tu participes&nbsp;».</li>
+            <li>Tu ne viens plus&nbsp;? Touche <b>Se désinscrire</b>&nbsp;: ta place sert à quelqu'un d'autre.</li>
+          </ol>
+        </div>
+
+        <div class="feat">
+          <h3>Séance complète&nbsp;?</h3>
+          <p>Touche <b>Rejoindre la liste d'attente</b>. Quand une place se libère, la première personne en
+            attente est inscrite et prévenue. Si ce n'est plus possible pour toi, quitte la liste.</p>
+          <p>Si tu attends parce que tu as atteint le nombre de séances prévu par semaine, ton tour vient
+            après, selon les règles du club.</p>
+        </div>
+
+        <div class="feat">
+          <h3>4. Installe l'application sur iPhone</h3>
+          <ol>
+            <li>Ouvre l'adresse du club dans <b>Safari</b>.</li>
+            <li>Touche le bouton <b>Partager</b>. S'il n'est pas visible, il est dans le menu
+              <b>•••</b>.</li>
+            <li>Choisis <b>Sur l'écran d'accueil</b>. Si l'option d'ouverture en app web apparaît,
+              laisse-la activée. Touche <b>Ajouter</b>.</li>
+            <li>Ouvre l'application depuis sa nouvelle icône et connecte-toi.</li>
+          </ol>
+        </div>
+
+        <div class="feat">
+          <h3>4. Installe l'application sur Android</h3>
+          <ol>
+            <li>Ouvre l'adresse du club dans <b>Chrome</b>.</li>
+            <li>Touche le menu <b>⋮</b>, à droite de l'adresse.</li>
+            <li>Choisis <b>Ajouter à l'écran d'accueil</b>, puis <b>Installer</b>. Le nom du menu change un
+              peu selon la version.</li>
+            <li>Ouvre l'application depuis sa nouvelle icône.</li>
+          </ol>
+        </div>
+
+        <div class="feat fiche-large">
+          <h3>5. Reçois les notifications</h3>
+          <p>Ouvre <b>Club</b>, puis ton <b>Profil</b>, onglet <b>Notifs</b>. Active <b>Notifications sur cet appareil</b> et
+            accepte la demande du téléphone. Touche <b>M'envoyer une notification de test</b> pour
+            vérifier. Sur iPhone, installe d'abord l'application (iOS&nbsp;16.4 ou plus récent). Au même
+            endroit, tu choisis ce que tu reçois par notification et par email.</p>
+        </div>
+      </div>
+
+      <figure class="fiche-captures no-print">
+        <img src="/img/planning-semaine.png" alt="Le planning de la semaine, avec les mentions Tu participes, Liste d'attente et Annulée" width="390" height="843" loading="lazy">
+        <img src="/img/seance-infos.png" alt="Une séance ouverte, avec ses informations et le bouton d'inscription" width="390" height="843" loading="lazy">
+        <figcaption>Le planning et une séance. Données de démonstration.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <img src="/assets/logo-blanc.svg" alt="Club'O'Clock">
+        <p style="max-width: 42ch;">
+          Le planning d'entraînement des clubs sportifs associatifs. Libre, auto-hébergé, et
+          conçu pour être administré par des bénévoles.
+        </p>
+      </div>
+      <div>
+        <h4>Documentation</h4>
+        <ul>
+          <li><a href="/doc/">Vue d'ensemble</a></li>
+          <li><a href="/hebergement.html">Mon hébergement convient-il&nbsp;?</a></li>
+          <li><a href="/fiche-adherents.html">Fiche pour les adhérents</a></li>
+          <li><a href="/doc/INSTALL">Installation</a></li>
+          <li><a href="/doc/RGPD">Kit RGPD</a></li>
+          <li><a href="/doc/PRD">Spécification produit</a></li>
+          <li><a href="/doc/CADRAGE_TECHNIQUE">Cadrage technique</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Projet</h4>
+        <ul>
+          <li><a href="https://github.com/stephanfo/club-o-clock">Code source</a></li>
+          <li><a href="/CONTRIBUTING">Contribuer</a></li>
+          <li><a href="/SECURITY">Sécurité</a></li>
+          <li><a href="/CHANGELOG">Versions</a></li>
+          <li><a href="https://stephane.ratelet.fr/#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      Publié sous licence <a href="https://github.com/stephanfo/club-o-clock/blob/main/LICENSE">AGPL-3.0</a>
+      par <a href="https://stephane.ratelet.fr/">Stéphane Ratelet</a>.
+      Une instance par club — tes données restent chez toi.
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

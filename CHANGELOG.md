@@ -7,6 +7,20 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+### Ajouté
+
+- **« Mon hébergement convient-il ? »** Une page du site pose quatre questions, fournit un message à
+  envoyer à l'hébergeur et un fichier PHP qui contrôle sur place la version et les extensions (#194).
+- **Une fiche d'une page pour les adhérents**, à compléter avec l'adresse et le contact du club puis à
+  imprimer : activer son compte, s'inscrire, installer l'application, recevoir les notifications (#196).
+
+### Modifié
+
+- **La fiche « Pour le bureau » précise qui sauvegarde et qui fait quoi**, et s'imprime pour une
+  réunion (#197).
+- **Le guide d'installation cite toutes les extensions PHP exigées.** Plusieurs, présentes chez la
+  plupart des hébergeurs, n'y figuraient pas (#194).
+
 ## [1.1.0] — 2027-01-01
 
 ### Ajouté
