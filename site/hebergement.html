@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon hébergement convient-il ? · Club'O'Clock</title>
+<meta name="description" content="Quatre questions pour savoir si l'hébergement du club peut accueillir Club'O'Clock, un message prêt pour l'hébergeur et un script de vérification.">
+<link rel="canonical" href="https://cluboclock.ratelet.fr/hebergement.html">
+
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta name="theme-color" content="#4338CA">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cluboclock.ratelet.fr/hebergement.html">
+<meta property="og:title" content="Mon hébergement convient-il ? · Club'O'Clock">
+<meta property="og:description" content="Quatre questions pour savoir si l'hébergement du club peut accueillir Club'O'Clock, un message prêt pour l'hébergeur et un script de vérification.">
+<meta property="og:image" content="https://cluboclock.ratelet.fr/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="topbar">
+  <!--
+    Menu sans JavaScript : une case à cocher visuellement masquée porte l'état ouvert/fermé,
+    et le label lui sert de bouton. Fonctionne partout, y compris si le script ne charge pas,
+    et reste accessible au clavier — la case est focusable et se coche à la barre d'espace.
+  -->
+  <input type="checkbox" id="menu" class="menu-state">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="Club'O'Clock, accueil"><img src="/assets/logo-blanc.svg" alt="Club'O'Clock"></a>
+
+    <label for="menu" class="burger" aria-label="Ouvrir le menu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </label>
+
+    <nav>
+      <a href="/#fonctionnalites">Fonctionnalités</a>
+      <a href="/#apercu">Aperçu</a>
+      <a href="/#bureau">Pour le bureau</a>
+      <a href="/doc/">Documentation</a>
+      <a href="https://github.com/stephanfo/club-o-clock">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <section>
+    <div class="wrap etroit">
+      <div class="section-head">
+        <span class="eyebrow">Avant d'installer</span>
+        <h1>Mon hébergement convient-il&nbsp;?</h1>
+        <p>Quatre questions, sans rien installer. Si tu ne connais pas une réponse, le message à
+          envoyer à l'hébergeur est prêt plus bas.</p>
+      </div>
+
+      <form id="questions">
+        <fieldset class="question" data-point="ssh">
+          <legend>L'offre donne-t-elle un accès SSH&nbsp;?</legend>
+          <p>Le SSH permet de taper des commandes à distance sur l'hébergement. Il sert à installer et à mettre à jour. Chez OVH, il commence à l'offre Pro.</p>
+          <div class="choix">
+            <label><input type="radio" name="ssh" value="oui"> Oui</label>
+            <label><input type="radio" name="ssh" value="non"> Non</label>
+            <label><input type="radio" name="ssh" value="nsp"> Je ne sais pas</label>
+          </div>
+        </fieldset>
+        <fieldset class="question" data-point="php">
+          <legend>Peut-on choisir PHP 8.3 ou plus récent&nbsp;?</legend>
+          <p>La version de PHP se règle en général dans l'espace client de l'hébergeur.</p>
+          <div class="choix">
+            <label><input type="radio" name="php" value="oui"> Oui</label>
+            <label><input type="radio" name="php" value="non"> Non</label>
+            <label><input type="radio" name="php" value="nsp"> Je ne sais pas</label>
+          </div>
+        </fieldset>
+        <fieldset class="question" data-point="base">
+          <legend>La base de données est-elle MySQL 8.0 ou MariaDB 10.6, ou plus récente&nbsp;?</legend>
+          <p>La version figure dans l'espace client, à côté de la base, ou dans phpMyAdmin.</p>
+          <div class="choix">
+            <label><input type="radio" name="base" value="oui"> Oui</label>
+            <label><input type="radio" name="base" value="non"> Non</label>
+            <label><input type="radio" name="base" value="nsp"> Je ne sais pas</label>
+          </div>
+        </fieldset>
+        <fieldset class="question" data-point="cron">
+          <legend>Peut-on lancer un fichier PHP toutes les heures, pendant 55 minutes&nbsp;?</legend>
+          <p>L'hébergeur parle de «&nbsp;tâche planifiée&nbsp;» ou de «&nbsp;cron&nbsp;». Sans elle, aucune notification ne part.</p>
+          <div class="choix">
+            <label><input type="radio" name="cron" value="oui"> Oui</label>
+            <label><input type="radio" name="cron" value="non"> Non</label>
+            <label><input type="radio" name="cron" value="nsp"> Je ne sais pas</label>
+          </div>
+        </fieldset>
+      </form>
+
+      <div id="verdict" class="verdict" role="status">
+        <h2>Réponds aux quatre questions</h2>
+        <p>Quatre «&nbsp;oui&nbsp;»&nbsp;: l'hébergement convient. Un seul «&nbsp;non&nbsp;»&nbsp;: cette
+          offre ne convient pas en l'état.</p>
+      </div>
+
+      <h2>Le message à envoyer à l'hébergeur</h2>
+      <p>À copier tel quel, puis à compléter avec le nom de ton offre.</p>
+      <blockquote id="message" class="message">
+        <p>Bonjour,</p>
+        <p>Notre club sportif souhaite installer une application web en PHP sur votre offre
+          [nom de l'offre]. Pouvez-vous me confirmer les points suivants&nbsp;?</p>
+        <ol>
+          <li>L'offre comprend-elle un accès SSH&nbsp;?</li>
+          <li>Peut-on utiliser PHP 8.3 ou plus récent, sur le site, en SSH et dans les tâches
+            planifiées&nbsp;?</li>
+          <li>La base de données est-elle en MySQL 8.0 ou MariaDB 10.6 au minimum, avec le moteur
+            InnoDB&nbsp;?</li>
+          <li>Peut-on planifier un fichier PHP toutes les heures, avec une durée d'exécution de
+            55&nbsp;minutes&nbsp;?</li>
+          <li>Les extensions PHP suivantes sont-elles disponibles&nbsp;: pdo_mysql, mbstring, openssl,
+            bcmath, intl, fileinfo, zip, curl, gd avec WebP et, si possible, exif&nbsp;?</li>
+        </ol>
+        <p>Si cette offre ne convient pas, laquelle conseillez-vous, et à quel prix par an&nbsp;?</p>
+        <p>Merci d'avance.</p>
+      </blockquote>
+      <p><button type="button" class="btn btn-outline" id="copier">Copier le message</button>
+        <span id="copie" role="status"></span></p>
+
+      <h2>Tu as déjà un hébergement&nbsp;? Fais le test sur place</h2>
+      <p>Un petit fichier contrôle la version de PHP, ses extensions et le droit d'écrire des fichiers.
+        Il ne demande aucun mot de passe et n'envoie rien.</p>
+      <ol>
+        <li><a href="/verifier-hebergement.php" download="verifier-hebergement.php">Télécharge le
+          fichier de vérification</a>.</li>
+        <li>Dépose-le dans le dossier web de l'hébergement, avec le gestionnaire de fichiers de
+          l'espace client ou par FTP.</li>
+        <li>Ouvre <code>https://ton-site.fr/verifier-hebergement.php</code> dans un navigateur et lis le
+          résultat. Chaque point à régler dit quoi faire.</li>
+        <li><b>Supprime le fichier</b> de l'hébergement&nbsp;: tant qu'il est en ligne, n'importe qui
+          peut lire ce résultat.</li>
+      </ol>
+      <p>Il ne peut pas vérifier l'accès SSH, la version de la base ni la tâche planifiée. Pour ces trois
+        points, seules les réponses de l'hébergeur comptent.</p>
+
+      <h2>Et ensuite&nbsp;?</h2>
+      <p>La personne qui installe suit le <a href="/doc/INSTALL">guide d'installation</a>. Un doute sur une
+        réponse de l'hébergeur&nbsp;? <a href="https://stephane.ratelet.fr/#contact">Écris à l'auteur</a>.</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Sans script, la page reste complète : la règle est écrite dans le verdict par défaut.
+  (function () {
+    var conseils = {
+      ssh: ["Sans accès SSH, l'application ne peut être ni installée ni mise à jour. Demande à l'hébergeur quelle offre le comprend.", "Accès SSH"],
+      php: ["Il faut PHP 8.3 au minimum. Demande si une offre plus récente le propose.", "Version de PHP"],
+      base: ["La base est trop ancienne. Demande si l'hébergeur peut en créer une plus récente, c'est souvent possible sans changer d'offre.", "Version de la base"],
+      cron: ["Sans cette tâche, aucune notification ne part. Demande quelle offre la permet.", "Tâche planifiée"]
+    };
+    var form = document.getElementById('questions');
+    var verdict = document.getElementById('verdict');
+    function affiche(etat, titre, intro, points) {
+      verdict.dataset.etat = etat;
+      verdict.textContent = '';
+      var h = document.createElement('h2'); h.textContent = titre; verdict.appendChild(h);
+      var p = document.createElement('p'); p.textContent = intro; verdict.appendChild(p);
+      if (!points.length) return;
+      var ul = document.createElement('ul');
+      points.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      verdict.appendChild(ul);
+    }
+    function calcule() {
+      var d = new FormData(form), non = [], nsp = [], reste = 0;
+      Object.keys(conseils).forEach(function (k) {
+        var v = d.get(k);
+        if (v === 'non') non.push(conseils[k][0]);
+        else if (v === 'nsp') nsp.push(conseils[k][1]);
+        else if (!v) reste++;
+      });
+      if (non.length) affiche('non', 'Ne convient pas en l\'état', 'À régler avant d\'aller plus loin :', non);
+      else if (reste) affiche('', reste === 1 ? 'Encore une question' : 'Encore ' + reste + ' questions', 'Rien ne bloque pour l\'instant.', []);
+      else if (nsp.length) affiche('nsp', 'À vérifier', 'Envoie le message ci-dessous à l\'hébergeur. Il reste à confirmer :', nsp);
+      else affiche('oui', 'Cet hébergement convient', 'Reste à contrôler les extensions PHP avec le fichier de vérification, plus bas.', []);
+    }
+    form.addEventListener('change', calcule);
+    calcule(); // le navigateur peut restaurer des réponses au retour arrière
+
+    var copie = document.getElementById('copie');
+    document.getElementById('copier').addEventListener('click', function () {
+      var message = document.getElementById('message');
+      function selectionne() {
+        var r = document.createRange(); r.selectNodeContents(message);
+        var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        copie.textContent = 'Le texte est sélectionné : copie-le avec le menu de ton appareil.';
+      }
+      if (!navigator.clipboard) return selectionne();
+      navigator.clipboard.writeText(message.innerText).then(function () { copie.textContent = 'Message copié.'; }, selectionne);
+    });
+  })();
+</script>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <img src="/assets/logo-blanc.svg" alt="Club'O'Clock">
+        <p style="max-width: 42ch;">
+          Le planning d'entraînement des clubs sportifs associatifs. Libre, auto-hébergé, et
+          conçu pour être administré par des bénévoles.
+        </p>
+      </div>
+      <div>
+        <h4>Documentation</h4>
+        <ul>
+          <li><a href="/doc/">Vue d'ensemble</a></li>
+          <li><a href="/hebergement.html">Mon hébergement convient-il&nbsp;?</a></li>
+          <li><a href="/fiche-adherents.html">Fiche pour les adhérents</a></li>
+          <li><a href="/doc/INSTALL">Installation</a></li>
+          <li><a href="/doc/RGPD">Kit RGPD</a></li>
+          <li><a href="/doc/PRD">Spécification produit</a></li>
+          <li><a href="/doc/CADRAGE_TECHNIQUE">Cadrage technique</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Projet</h4>
+        <ul>
+          <li><a href="https://github.com/stephanfo/club-o-clock">Code source</a></li>
+          <li><a href="/CONTRIBUTING">Contribuer</a></li>
+          <li><a href="/SECURITY">Sécurité</a></li>
+          <li><a href="/CHANGELOG">Versions</a></li>
+          <li><a href="https://stephane.ratelet.fr/#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      Publié sous licence <a href="https://github.com/stephanfo/club-o-clock/blob/main/LICENSE">AGPL-3.0</a>
+      par <a href="https://stephane.ratelet.fr/">Stéphane Ratelet</a>.
+      Une instance par club — tes données restent chez toi.
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -17,11 +17,16 @@ sur VPS · instance de démonstration · flux réseau sortants · maintenance et
 
 | Besoin | Version | Note |
 |---|---|---|
-| **PHP** | ≥ 8.3 | Extensions : `pdo_mysql`, `mbstring`, `openssl`, `bcmath`, `intl`, `fileinfo`, `zip`, `gd` (avec WebP) ; `exif` recommandée (redresse les photos du trombinoscope) |
+| **PHP** | ≥ 8.3 | Extensions : `pdo_mysql`, `mbstring`, `openssl`, `bcmath`, `intl`, `fileinfo`, `zip`, `gd` (avec WebP) ; `exif` recommandée (redresse les photos du trombinoscope). Presque toujours déjà actives, mais requises aussi : `curl`, `dom`, `simplexml`, `xml`, `xmlreader`, `xmlwriter`, `libxml`, `zlib`, `iconv`, `ctype`, `filter`, `session`, `tokenizer` |
 | **MariaDB** ou **MySQL** | MariaDB ≥ 10.6 · MySQL ≥ 8.0 | Moteur **InnoDB**. Les deux sont joués à chaque intégration continue (MySQL 8.4, MariaDB 11.4) : ce n'est pas une compatibilité annoncée mais non vérifiée. |
 | **Composer** | ≥ 2 | Dépendances PHP |
 | **Node.js + npm** | ≥ 20 | **Build des assets uniquement** — pas nécessaire sur le serveur (cf. §5) |
 | **Chromium (Playwright)** | — | **Tests navigateur en local uniquement**, optionnel : `npx playwright install chromium` (cf. [`tests/E2E/README.md`](https://github.com/stephanfo/club-o-clock/blob/main/tests/E2E/README.md)) |
+
+> **Pas encore d'hébergement, ou un doute sur le sien ?** La page
+> [« Mon hébergement convient-il ? »](https://cluboclock.ratelet.fr/hebergement.html) pose les
+> questions utiles, prépare le message à l'hébergeur et fournit un script qui contrôle PHP et ses
+> extensions sur place.
 
 **Services externes** — tous optionnels sauf l'email :
 

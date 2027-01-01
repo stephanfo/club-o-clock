@@ -399,6 +399,15 @@
         <p>
           Les réponses sans jargon, à transmettre telles quelles.
         </p>
+        <!-- La fiche imprimée est CETTE section, mise en page par `@media print` (style.css) :
+             aucune copie à tenir à jour. -->
+        <p class="print-only">
+          Club'O'Clock est le planning d'entraînement du club, en ligne&nbsp;: chaque adhérent voit
+          les séances, s'inscrit ou se désinscrit depuis son téléphone, et la liste d'attente se
+          gère toute seule. Le club l'installe sur son propre hébergement.
+        </p>
+        <button type="button" class="btn btn-outline no-print" onclick="window.print()">Imprimer la fiche pour une réunion</button>
+        <a class="btn btn-outline no-print" href="/fiche-adherents.html">La fiche à donner aux adhérents</a>
       </div>
 
       <div class="feats">
@@ -467,6 +476,34 @@
 
       <div class="feats duo">
         <article class="feat">
+          <h3>Qui sauvegarde&nbsp;?</h3>
+          <p><b>L'hébergeur</b>, le plus souvent&nbsp;: une copie automatique de la base chaque jour,
+            et des fichiers sur une quinzaine de jours. À vérifier dans l'offre choisie.</p>
+          <p><b>Le club</b>, une fois par mois&nbsp;: télécharger une copie et la garder ailleurs que
+            chez l'hébergeur. Elle sert si le compte d'hébergement est perdu. Une copie de plus se
+            fait avant chaque mise à jour.</p>
+          <p>La restauration s'essaie une fois, avant d'ouvrir l'application aux adhérents.
+            <a href="/doc/INSTALL#_9-maintenance-sauvegardes">Le guide</a> donne la marche à suivre.</p>
+        </article>
+
+        <article class="feat">
+          <h3>Qui fait quoi&nbsp;?</h3>
+          <table class="roles">
+            <caption class="sr-only">Rôle de chacun</caption>
+            <tr><th scope="row">L'hébergeur</th><td>Fait tourner le serveur et la base de données, et
+              garde ses sauvegardes automatiques.</td></tr>
+            <tr><th scope="row">Le référent technique</th><td>Un bénévole du club. Il installe, met à
+              jour, télécharge la copie mensuelle et regarde en cas de panne.</td></tr>
+            <tr><th scope="row">Le bureau</th><td>Paie l'hébergement, gère les adhérents et les
+              réglages, répond aux demandes sur les données personnelles.</td></tr>
+            <tr><th scope="row">L'auteur</th><td>Publie les nouvelles versions et les corrections de
+              sécurité. Il n'a accès ni à l'application du club, ni à ses données.</td></tr>
+          </table>
+        </article>
+      </div>
+
+      <div class="feats duo">
+        <article class="feat">
           <h3>Qui l'utilise&nbsp;?</h3>
           <p>Club'O'Clock est né dans un club de triathlon associatif, qui s'en sert pour ses
             entraînements, sa liste d'attente et ses compétitions.</p>
@@ -478,7 +515,9 @@
           <h3>Une question avant de te lancer&nbsp;?</h3>
           <p>Coût, installation, mise en route&nbsp;: Stéphane Ratelet, l'auteur, répond par son
             formulaire de contact, et peut aider ton club à installer l'outil.</p>
-          <a class="btn btn-outline" href="https://stephane.ratelet.fr/#contact">Écrire à l'auteur</a>
+          <a class="btn btn-outline no-print" href="https://stephane.ratelet.fr/#contact">Écrire à l'auteur</a>
+          <p class="print-only">Contact&nbsp;: stephane.ratelet.fr<br>Site, démo et guide
+            d'installation&nbsp;: cluboclock.ratelet.fr</p>
         </article>
       </div>
     </div>
@@ -494,6 +533,7 @@
           d'entrée de gamme n'en ont pas — et une personne à l'aise avec la ligne de commande. Il
           n'y a pas d'inscription publique&nbsp;: le premier administrateur se crée en ligne de
           commande, et c'est lui qui invite le reste du club.
+          <a href="/hebergement.html">Vérifier mon hébergement</a>.
         </p>
       </div>
 
@@ -592,6 +632,8 @@
         <h4>Documentation</h4>
         <ul>
           <li><a href="/doc/">Vue d'ensemble</a></li>
+          <li><a href="/hebergement.html">Mon hébergement convient-il&nbsp;?</a></li>
+          <li><a href="/fiche-adherents.html">Fiche pour les adhérents</a></li>
           <li><a href="/doc/INSTALL">Installation</a></li>
           <li><a href="/doc/RGPD">Kit RGPD</a></li>
           <li><a href="/doc/PRD">Spécification produit</a></li>

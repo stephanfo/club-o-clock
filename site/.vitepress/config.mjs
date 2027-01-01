@@ -107,6 +107,9 @@ export default defineConfig({
       // La vitrine n'est pas une page VitePress (elle écrase l'index au montage) : il faut
       // l'ajouter à la main, et en tête — c'est la page qu'on veut voir sortir.
       { url: '', changefreq: 'monthly', priority: 1.0 },
+      // Même raison : pages statiques, copiées au montage.
+      { url: 'hebergement.html', changefreq: 'monthly' },
+      { url: 'fiche-adherents.html', changefreq: 'monthly' },
       ...items.filter((i) => !NON_INDEXEES.some((p) => i.url === p.replace(/\.md$/, '.html'))),
     ],
   },
@@ -200,6 +203,8 @@ export default defineConfig({
         text: 'Démarrer',
         items: [
           { text: 'Vue d’ensemble', link: '/doc/' },
+          { text: 'Mon hébergement convient-il ?', link: '/hebergement.html', target: '_self' },
+          { text: 'Fiche pour les adhérents', link: '/fiche-adherents.html', target: '_self' },
           { text: 'Installation & déploiement', link: '/doc/INSTALL' },
           { text: 'Kit RGPD pour le club', link: '/doc/RGPD' },
           { text: 'Comptes de démonstration', link: '/doc/COMPTES_DEMO' },
