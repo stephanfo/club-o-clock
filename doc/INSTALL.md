@@ -58,7 +58,7 @@ Une personne **à l'aise avec la ligne de commande** : compter **une demi-journ�
 première installation — hébergement, domaine, compte Brevo, dépôt du code, tâche planifiée,
 premier compte (§5, « Première installation, dans l'ordre »). Le paramétrage du club (§4) se fait
 ensuite depuis l'interface, sans compétence technique. Chaque **mise à jour** — quelques-unes par
-an — prend ensuite une trentaine de minutes à la même personne (§9.2).
+an — tient ensuite en une commande (§9.2). S'y ajoutent la lecture des nouveautés et un contrôle dans le navigateur.
 
 > **Besoin d'aide ?** L'auteur peut aider un club à installer l'outil, sur demande, par le
 > [formulaire de contact](https://stephane.ratelet.fr/#contact).
@@ -872,14 +872,34 @@ Pas d'analytics, pas de traqueur, pas de CDN tiers. Les polices web (Manrope) so
 
 Le reste (`vendor/`, `public/build/`, `node_modules/`) se régénère depuis le dépôt.
 
+Une commande prend les deux, sans client MySQL sur le serveur :
+
 ```bash
-mysqldump -u <user> -p <base> > sauvegarde-$(date +%F).sql
-tar czf storage-$(date +%F).tar.gz storage/app
+php artisan club:backup      # écrit storage/backups/sauvegarde-<date>.zip
 ```
 
+L'archive est relue avant d'être annoncée réussie. Les cinq dernières sont gardées (`--garder=N` pour
+changer ce nombre). Le dossier `storage/backups/` n'est pas servi par le site.
+
+Pour remettre une sauvegarde sur l'instance :
+
+```bash
+php artisan down
+php artisan club:restore     # la plus récente, ou celle dont on donne le nom
+php artisan up
+```
+
+> 🚨 **`club:restore` remplace la base et `storage/app/` en entier.** Tout ce qui a été saisi depuis la
+> sauvegarde est perdu. La sauvegarde doit venir du même moteur (MySQL ou MariaDB) et d'une version de
+> l'application identique à celle en place. Après une mise à jour, utiliser plutôt
+> `bin/mettre-a-jour.sh --annuler` (§9.2), qui remet aussi le code.
+
+> ⚠️ **Le `.env` n'est pas dans la sauvegarde**, parce qu'il contient les mots de passe. En garder une
+> copie en lieu sûr : il porte l'accès à la base, l'envoi des emails et les clés des notifications.
+
 > Les sauvegardes automatiques d'un mutualisé (souvent : base quotidienne, fichiers J-14) couvrent
-> l'incident courant. Prévoir en plus un **export froid mensuel téléchargé hors hébergeur** — une
-> sauvegarde qui vit uniquement chez le fournisseur ne protège pas de la perte du compte.
+> l'incident courant. Prévoir en plus un **export froid mensuel téléchargé hors hébergeur** : lancer
+> `club:backup`, puis rapatrier le fichier par SFTP. Une sauvegarde qui vit uniquement chez le fournisseur ne protège pas de la perte du compte.
 
 ### 9.1 Répétition de restauration — à faire **avant** la mise en production
 
@@ -890,20 +910,24 @@ le jour d'un incident réel, le geste est déjà connu et le doute porte sur l'i
 Le principe : restaurer dans une base **neuve et séparée**, jamais par-dessus la base de production.
 
 ```bash
-# 1. Sauvegarder (identique à la commande ci-dessus)
-mysqldump -u <user> -p <base> > sauvegarde-$(date +%F).sql
+# 1. Sauvegarder, puis sortir la base de l'archive
+php artisan club:backup
+unzip -p storage/backups/sauvegarde-<date>.zip base.sql > ~/base.sql
 
 # 2. Créer une base de restauration DISTINCTE
 mysql -u <user> -p -e "CREATE DATABASE <base>_restore CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
 # 3. Restaurer dedans
-mysql -u <user> -p <base>_restore < sauvegarde-$(date +%F).sql
+mysql -u <user> -p <base>_restore < ~/base.sql
 
 # 4. Vérifier que l'application démarre dessus — aucune migration ne doit être en attente
+php artisan config:clear      # sinon la configuration en cache l'emporte, et c'est la vraie base qui répond
 DB_DATABASE=<base>_restore php artisan migrate:status
+php artisan config:cache
 
-# 5. Supprimer la base de répétition
+# 5. Supprimer la base de répétition et la copie
 mysql -u <user> -p -e "DROP DATABASE <base>_restore;"
+rm ~/base.sql
 ```
 
 **Ce qu'il faut contrôler à l'étape 4**, au-delà du fait que les tables sont là :
@@ -925,7 +949,7 @@ enregistrement incohérent, des semaines plus tard.
 >
 > ```bash
 > printf '[client]\nuser=<user>\npassword=<motdepasse>\n' > ~/.my-restore.cnf && chmod 600 ~/.my-restore.cnf
-> mysql --defaults-extra-file=~/.my-restore.cnf <base>_restore < sauvegarde.sql
+> mysql --defaults-extra-file=~/.my-restore.cnf <base>_restore < ~/base.sql
 > rm ~/.my-restore.cnf
 > ```
 
@@ -935,28 +959,97 @@ aucune migration en attente, et lecture applicative vérifiée (rôles, relation
 Sur un club réel, l'ordre de grandeur reste la seconde — ce n'est pas une opération à redouter.
 
 **Ne pas oublier `storage/app/`** : la base restaurée référence des fichiers (logo, parcours GPX) qui
-n'y sont pas. Une restauration complète, c'est la base **et** l'archive `storage`.
+n'y sont pas. Ils sont dans la même archive, sous `app/`, et `club:restore` remet les deux.
 
 ### 9.2 Mise à jour d'une instance existante
 
-Le geste le plus fréquent après la première installation — et celui où l'on saute le plus
-facilement une étape, parce qu'il *ressemble* à un déploiement mais n'en reprend pas les réflexes.
-Dérouler les six temps dans l'ordre.
+En SSH, dans le dossier du site :
 
-> **Combien de fois, combien de temps.** Quelques versions par an ; compter **une trentaine de
-> minutes** par mise à jour. Le club choisit quand l'appliquer : une instance qui n'est pas à jour
-> continue de fonctionner. Seuls les **correctifs de sécurité** sont à appliquer sans tarder —
-> seule la dernière version en reçoit ([SECURITY.md](../SECURITY.md)). Pour être prévenu d'une
-> nouvelle version : sur la page GitHub du projet, bouton **Watch → Custom → Releases**.
+```bash
+bin/mettre-a-jour.sh --essai v1.3.0      # montre ce qui changerait, sans rien modifier
+bin/mettre-a-jour.sh v1.3.0              # met à jour
+```
 
-**1. Lire le [CHANGELOG](../CHANGELOG.md) d'abord.** Il signale les changements de comportement (ce
-que des utilisateurs ne pourront plus faire) et les notes de version majeure. C'est aussi là que se
-trouve ce qu'il faudra annoncer au club.
+Sans argument, `bin/mettre-a-jour.sh` ouvre un menu : mettre à jour (la dernière version publiée est
+proposée), voir ce qui changerait, revenir en arrière ou sauvegarder.
 
-**2. Sauvegarder avant de toucher à quoi que ce soit** — base **et** `storage/app/` (cf. §9). Non
-négociable dès que la mise à jour embarque une migration : une migration ne se défait pas.
+> **Combien de fois, combien de temps.** Quelques versions par an. Le site est en maintenance pendant
+> l'opération. Le club choisit quand mettre à jour : une instance qui n'est pas à jour continue de
+> fonctionner. Seuls les **correctifs de sécurité** sont à appliquer sans tarder, car seule la dernière
+> version en reçoit ([SECURITY.md](../SECURITY.md)). Pour être prévenu d'une nouvelle version : sur la
+> page GitHub du projet, bouton **Watch → Custom → Releases**.
 
-**3 et 4. Remplacer le code.** Selon la façon dont l'instance a été installée.
+**Lire le [CHANGELOG](../CHANGELOG.md) d'abord.** Il signale ce que des utilisateurs ne pourront plus
+faire, ce qu'il faudra annoncer au club, et les actions manuelles d'une version majeure.
+
+**Le script n'existe qu'à partir de la version 1.2.0.** Pour passer de la 1.1.0 ou d'une version plus
+ancienne à la 1.2.0, suivre une fois la [mise à jour à la main](#mise-à-jour-à-la-main).
+
+#### Ce que fait le script
+
+1. Il télécharge l'archive et contrôle son empreinte, puis les exigences de la nouvelle version.
+2. Il liste les fichiers du site absents de la nouvelle version, et demande confirmation.
+3. Il met le site en maintenance et lance `club:backup`. Sans sauvegarde réussie, il s'arrête là.
+4. Il remplace les fichiers. L'ancienne version est mise de côté dans `storage/mise-a-jour/ancien/`.
+5. Il lance `club:update` : migrations, lien `public/storage`, fichiers de Livewire, caches.
+6. Il vérifie qu'aucune migration n'attend, que l'interface compilée correspond au code et que la page
+   de connexion répond, puis il rouvre le site.
+
+Jamais touchés : `.env`, `.ovhconfig`, `.user.ini`, `.well-known/`, `.git/`, et les données de `storage/`.
+
+Après coup, ouvrir une **page authentifiée** pour contrôler, en plus de l'accueil.
+
+| Option | Effet |
+|---|---|
+| `--essai` | Télécharge, contrôle et liste. Ne modifie rien. |
+| `--garder=CHEMIN` | Conserve un fichier ou un dossier ajouté par le club, par exemple `--garder=public/affiche.pdf`. Répétable. |
+| `--archive=FICHIER` | Utilise une archive déjà transférée, avec son `.sha256` à côté, quand le serveur ne peut pas télécharger. |
+| `--oui` | Ne demande pas de confirmation. |
+| `--reprendre` | Relance la fin d'une mise à jour interrompue. |
+| `--annuler` | Revient à la version d'avant. |
+
+> ⚠️ **Le `php` de la ligne de commande n'est pas toujours celui du site.** S'il est trop ancien, le
+> script le dit et s'arrête. Lui indiquer le bon : `PHP=/chemin/vers/php bin/mettre-a-jour.sh v1.3.0`.
+
+> ⚠️ **Instance installée jusqu'ici par Git** (celui de l'hébergeur ou `git push`) ? Désactiver ce
+> déploiement dans l'espace client **avant** de passer à l'archive. Sinon, le prochain envoi Git
+> remplacerait le code de la version installée, sans toucher ni aux dépendances ni à l'interface
+> compilée. Le dossier `.git/` est laissé en place pour que rien ne soit supprimé sans décision.
+
+#### En cas d'échec
+
+- **Avant le remplacement des fichiers** (empreinte fausse, serveur insuffisant, sauvegarde
+  impossible), rien n'a changé et le site est rouvert.
+- **Après**, le site reste en maintenance et le script affiche la cause. Soit la corriger et lancer
+  `bin/mettre-a-jour.sh --reprendre`, soit revenir en arrière :
+
+```bash
+bin/mettre-a-jour.sh --annuler
+```
+
+Cette commande remet l'ancien code, la base et les fichiers du club tels qu'ils étaient juste avant la
+mise à jour. Elle reste possible après une mise à jour réussie, jusqu'à la suivante.
+
+> 🚨 **Ce qui a été saisi depuis la mise à jour est alors perdu** : inscriptions, séances, comptes.
+
+Si `bin/` a disparu, parce que le serveur s'est arrêté au milieu du remplacement :
+`bash storage/mise-a-jour/ancien/bin/mettre-a-jour.sh --annuler`.
+
+#### Mise à jour à la main
+
+Pour une instance antérieure à la 1.2.0, ou construite depuis les sources.
+
+**1. Sauvegarder** la base **et** `storage/app/`. Une migration ne se défait pas. Avant la 1.2.0,
+`club:backup` n'existe pas :
+
+```bash
+mysqldump --no-tablespaces -u <user> -p <base> > ~/sauvegarde-$(date +%F).sql
+tar czf ~/storage-$(date +%F).tar.gz storage/app
+```
+
+**2. Mettre en maintenance** : `php artisan down`.
+
+**3. Remplacer le code.** Selon la façon dont l'instance a été installée.
 
 *Avec l'archive* : la télécharger et vérifier son empreinte comme au §5, puis, en SSH :
 
@@ -982,11 +1075,6 @@ rsync -a --delete \
 > s'il apparaît dans l'essai à blanc, lui ajouter un `--exclude`. Le `.env` et `storage/` appartiennent
 > au serveur et sont déjà exclus.
 
-> ⚠️ **Instance installée jusqu'ici par Git** (celui de l'hébergeur ou `git push`) ? Désactiver ce
-> déploiement dans l'espace client **avant** de passer à l'archive. Sinon, le prochain envoi Git
-> remplacerait le code de la version installée, sans toucher ni aux dépendances ni à l'interface
-> compilée. Le dossier `.git/` est exclu ci-dessus pour que rien ne soit supprimé sans décision.
-
 *En construisant soi-même* : récupérer le code **et rebuilder le front en local**.
 
 ```bash
@@ -999,33 +1087,36 @@ npm ci && npm run build          # ⚠ l'étape qu'on oublie
 > nouveau code avec le style de l'ancien, **sans aucune erreur** (cf. §10, « Le code est déployé mais le
 > style ne suit pas »). `npm ci` et non `npm install` : le lockfile a pu bouger.
 >
-> `npm run build` inscrit une empreinte dans le bundle, ce qui rend l'oubli détectable au temps 6.
+> `npm run build` inscrit une empreinte dans le bundle, ce qui rend l'oubli détectable au temps 5.
 
 Transférer ensuite (cf. §5.2) l'arbre du projet **et** `public/build/`, en **supprimant d'abord le
 dossier distant** pour ne pas accumuler les anciens bundles. Ne jamais écraser `.env` ni `storage/`.
 
-**5. Dérouler la checklist SSH du §5.3 en entier**, VPS compris, sans sa ligne `composer install` si l'on
+**4. Dérouler la checklist SSH du §5.3 en entier**, VPS compris, sans sa ligne `composer install` si l'on
 part de l'archive. Intégralement, y compris
 `migrate --force` : transférer des fichiers ne joue pas les migrations, et une migration oubliée
 tombe en 500 **après authentification**, donc invisible depuis la page d'accueil.
 
-**6. Vérifier**, dans cet ordre :
+**5. Vérifier**, dans cet ordre :
 
 ```bash
 php artisan migrate:status           # plus aucune ligne « Pending »
 php artisan front:check-drift        # le bundle transféré correspond aux sources
 ```
 
-puis le contrôle du bundle réellement servi (§10) et le chargement d'une **vraie page authentifiée**
-— pas seulement l'accueil.
+puis rouvrir le site (`php artisan up`), contrôler le bundle réellement servi (§10) et charger une **vraie
+page authentifiée**, en plus de l'accueil.
 
 > ℹ️ **`composer check` n'a pas sa place ici.** C'est une porte de développement : elle exige les
 > dépendances de dev, absentes d'une installation `--no-dev`, et son groupe de tests destructifs
-> **efface la base**. Sur une instance en service, les contrôles de mise à jour sont ceux du temps 6.
+> **efface la base**. Sur une instance en service, les contrôles de mise à jour sont ceux du temps 5.
 
 ### 9.3 Commandes utiles
 
 ```bash
+php artisan club:backup            # sauvegarder la base et les fichiers du club
+php artisan club:restore           # remettre une sauvegarde (remplace tout)
+php artisan club:update            # finir une mise à jour : migrations, caches, contrôles (lancé par le script)
 php artisan club:vapid-keys        # (re)générer les clés push
 php artisan notifications:drain    # forcer l'envoi de la file
 php artisan weather:refresh        # rafraîchir le cache météo

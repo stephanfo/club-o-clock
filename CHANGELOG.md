@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [1.2.0] — 2027-01-01
+
 ### Ajouté
 
 - **Une archive prête à déployer.** Chaque version publiée porte un fichier zip qui contient les
@@ -16,6 +18,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - **`php artisan club:install`** mène la première installation : contrôle du serveur, fichier `.env`,
   clés, base de données, catalogues, premier compte administrateur, ligne de tâche planifiée. Elle se
   relance sans risque après une erreur (#182).
+- **Une ligne pour mettre à jour.** `bin/mettre-a-jour.sh v1.3.0` télécharge la version, contrôle son
+  empreinte et le serveur, sauvegarde, remplace les fichiers, migre et vérifie que la page de connexion
+  répond. Sans argument, il ouvre un menu. `--essai` montre d'abord les fichiers qui seraient retirés.
+  `--annuler` remet la version d'avant et ses données. Le script arrive avec cette version : il sert à partir de la suivante (#186).
+- **`php artisan club:backup` et `club:restore`** sauvegardent et remettent la base et les fichiers du
+  club, sans client MySQL sur le serveur. Les cinq dernières sauvegardes sont gardées (#186).
 - **« Mon hébergement convient-il ? »** Une page du site pose quatre questions, fournit un message à
   envoyer à l'hébergeur et un fichier PHP qui contrôle sur place la version et les extensions (#194).
 - **Une fiche d'une page pour les adhérents**, à compléter avec l'adresse et le contact du club puis à
@@ -691,6 +699,7 @@ sportif associatif, **déployée et éprouvée sur hébergement mutualisé**, av
 - Modèle **une instance par club** : pas de multi-tenant, chaque club est propriétaire de ses
   données.
 
-[Non publié]: https://github.com/stephanfo/club-o-clock/compare/v1.1.0...HEAD
+[Non publié]: https://github.com/stephanfo/club-o-clock/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/stephanfo/club-o-clock/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/stephanfo/club-o-clock/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/stephanfo/club-o-clock/releases/tag/v1.0.0

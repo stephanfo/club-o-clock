@@ -879,14 +879,15 @@ et compromis ops **assumés et documentés** plutôt qu'ignorés.
 
 - **CI/CD** : CI complète sur PR (lint, type-check, unit + E2E, couverture > 80 %) chez le fournisseur
   CI ; **déploiement prod manuel** depuis l'**archive de release** (INSTALL §5 et §9.2),
-  en SSH + exécution des migrations/seed via la console du framework. Le git intégré OVH Pro est abandonné
+  en SSH, par `bin/mettre-a-jour.sh` (sauvegarde, échange des fichiers, migrations, contrôles). Le git intégré OVH Pro est abandonné
   (décision du 01/01/2027) : il ne livre ni `vendor/` ni l'interface compilée, et met le code en ligne avant
   les migrations ; **garde-fou** sur la branche principale
   (protection + CI verte requise). Staging unique manuel en lieu et place de la preview-par-PR (§8.1) —
   faisable via un second site (l'offre Pro en autorise jusqu'à 100) ou une seconde base parmi les 10.
 - **Backups** : **reposer sur les sauvegardes natives OVH Pro** (BDD quotidiennes, rétention 30j ;
-  fichiers restaurables J-14 → RPO ≤ 24h, conforme §6). **Pas de cron de dump dédié.** Seul ajout :
-  un **export froid manuel/mensuel** (dump SQL + archive objets) téléchargé **hors OVH** pour la
+  fichiers restaurables J-14 → RPO ≤ 24h, conforme §6). **Pas de cron de dump dédié.** Deux ajouts :
+  une **sauvegarde avant chaque mise à jour** (`club:backup`, décision du 01/01/2027), qui rend possible
+  le retour en arrière sans attendre l'hébergeur, et un **export froid manuel/mensuel** (dump SQL + archive objets) téléchargé **hors OVH** pour la
   rétention 1 an et l'indépendance vis-à-vis du compte (§8.2).
 - **Monitoring** : Sentry région UE (front + back) + logs fichiers rotatés (§8.8).
 - **Migrations & seed** : **versionnés dans le repo**, reproductibles sur un environnement neuf,
