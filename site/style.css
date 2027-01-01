@@ -614,6 +614,49 @@ footer a:hover { color: var(--paper); }
   color: rgba(255, 255, 255, 0.45);
 }
 
+/* --- Page « Mon hébergement convient-il ? » -------------------------------- */
+.etroit { max-width: 820px; }
+.etroit h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin-bottom: var(--space-4); }
+.etroit h2 { font-size: 1.35rem; margin: var(--space-12) 0 var(--space-3); }
+.etroit ol, .etroit ul { padding-left: 1.4em; }
+.etroit li + li { margin-top: var(--space-2); }
+.etroit code { overflow-wrap: anywhere; }
+.question {
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  margin: 0 0 var(--space-4);
+  min-width: 0;
+}
+.question legend { font-weight: 700; padding: 0 var(--space-2); margin-left: calc(-1 * var(--space-2)); }
+.question p { color: var(--slate-600); font-size: 15px; }
+.choix { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.choix label {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 44px; padding: 0 var(--space-4);
+  border: 1px solid var(--slate-200); border-radius: var(--radius-pill); cursor: pointer;
+}
+.choix label:has(:checked) { border-color: var(--brand); background: var(--brand-50); font-weight: 600; }
+.choix input { accent-color: var(--brand); }
+.verdict {
+  border-left: 5px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  background: var(--slate-50);
+  padding: var(--space-4) var(--space-6);
+}
+.verdict h2 { margin: 0 0 var(--space-2); }
+.verdict ul { margin-top: var(--space-2); }
+.verdict[data-etat="oui"] { border-color: var(--info); }
+.verdict[data-etat="nsp"] { border-color: var(--accent); }
+.verdict[data-etat="non"] { border-color: var(--ink); }
+.message {
+  margin: var(--space-4) 0;
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+}
+.message > * + * { margin-top: var(--space-3); }
+
 /* --- Impression : la fiche « Pour le bureau » ------------------------------
    Imprimer la page d'accueil donne la seule section #bureau, sur A4. Le texte est celui du
    site : rien à recopier quand une réponse change. */
@@ -621,7 +664,7 @@ footer a:hover { color: var(--paper); }
   @page { size: A4; margin: 13mm; }
 
   .topbar, .no-print, footer,
-  main > section:not(#bureau) { display: none !important; }
+  main > section:not(#bureau):not(.fiche) { display: none !important; }
   .print-only { display: block; }
 
   body { font-size: 10pt; line-height: 1.4; overflow: visible; }

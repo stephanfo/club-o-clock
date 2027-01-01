@@ -44,6 +44,7 @@ echo "→ Montage de $OUT"
 mkdir -p "$OUT"
 cp -r site/.vitepress/dist/. "$OUT"/          # doc + assets publics (police, logos, og)
 cp site/index.html site/style.css "$OUT"/     # la vitrine écrase l'index de VitePress
+cp site/hebergement.html site/verifier-hebergement.php "$OUT"/
 
 # Sans ce fichier, GitHub Pages passe la sortie dans Jekyll, qui ignore tout chemin commençant
 # par un souligné.
@@ -63,7 +64,7 @@ ROBOTS
 # mais dont la police ne charge pas, ou dont les images manquent, n'a l'air cassé pour personne.
 echo "→ Vérifications"
 fail=0
-for f in index.html style.css assets/manrope-latin-variable.woff2 assets/logo.svg \
+for f in index.html style.css hebergement.html verifier-hebergement.php assets/manrope-latin-variable.woff2 assets/logo.svg \
          assets/favicon.svg assets/og.png img/planning-semaine.png doc/index.html doc/PRD.html; do
   if [ ! -e "$OUT/$f" ]; then echo "   ✗ manquant : $f"; fail=1; fi
 done
